@@ -1,0 +1,33 @@
+# CS_420 – Docker Compose
+# BE-01: chỉ có MySQL. BE-07 sẽ thêm service backend.
+# Mật khẩu dưới đây là GIÁ TRỊ MẶC ĐỊNH CHO DEV; ghi đè bằng biến môi trường hoặc file .env (đã .gitignore).
+#   docker compose up -d mysql
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: cs420-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: restaurant_db
+      MYSQL_USER: ${DB_USER:-restaurant}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-restaurant123}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
+      TZ: Asia/Ho_Chi_Minh
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+07:00
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  mysql_data:
