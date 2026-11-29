@@ -45,7 +45,12 @@ curl http://localhost:8080/api/v1/health
 
 | Biến môi trường | Mặc định | Ý nghĩa |
 |---|---|---|
-| `DB_URL` | `jdbc:mysql://localhost:3306/restaurant_db?...` | JDBC URL (đã có UTF-8 và múi giờ `Asia/Ho_Chi_Minh`) |
+| `DB_URL` | `jdbc:mysql://localhost:3307/restaurant_db?...` | JDBC URL (đã có UTF-8 và múi giờ `Asia/Ho_Chi_Minh`) |
+| `MYSQL_PORT` | `3307` | Cổng MySQL Docker trên máy host (dùng trong `docker-compose.yml`) |
+
+> **Vì sao 3307?** MySQL trong Docker được map ra cổng **3307** để không trùng với MySQL/XAMPP cài sẵn trên máy (thường chiếm 3306). Hai bên chạy song song được.
+>
+> **Xem DB bằng Navicat / MySQL Workbench:** tạo kết nối mới `localhost`, port **3307**, user `root` / `root123` (hoặc `restaurant` / `restaurant123`), database `restaurant_db`. Không cần tự tạo database hay bảng: Docker tạo `restaurant_db`, backend tự chạy `schema.sql` + `data.sql`.
 | `DB_USER` | `restaurant` | User MySQL |
 | `DB_PASSWORD` | *(trống)* | Mật khẩu. Đặt bằng biến môi trường hoặc trong `application-local.yml` |
 
@@ -119,6 +124,8 @@ Nguyên tắc: controller mỏng (nhận request → gọi service → bọc `Ap
 | Triệu chứng | Cách xử lý |
 |---|---|
 | `Communications link failure` khi khởi động | MySQL chưa chạy hoặc chưa healthy: `docker compose ps` |
+| `docker compose up` báo `port is already allocated` | Cổng 3307 đã có chương trình khác dùng. Đổi cổng: `MYSQL_PORT=3308 docker compose up -d mysql` và đặt `DB_URL` trỏ tới cổng đó |
+| Navicat không thấy `restaurant_db` | Kết nối đang trỏ 3306 (XAMPP). Đổi sang port **3307** |
 | `Access denied for user 'restaurant'` | Chưa tạo `application-local.yml` hoặc sai `DB_PASSWORD` |
 | `Port 8080 was already in use` | Có server khác đang chạy. Windows: `netstat -ano \| findstr :8080` rồi tắt PID đó |
 | Điện thoại không gọi được | Khác Wi-Fi, chưa mở firewall, hoặc dùng `localhost` thay vì IP LAN |
