@@ -1,0 +1,6 @@
+{
+  "success": false,
+  "message": "Bàn 05 đang có khách",
+  "errorCode": "TABLE_OCCUPIED",
+  "data": null
+}
