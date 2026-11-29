@@ -126,6 +126,7 @@ Nguyên tắc: controller mỏng (nhận request → gọi service → bọc `Ap
 | `Communications link failure` khi khởi động | MySQL chưa chạy hoặc chưa healthy: `docker compose ps` |
 | `docker compose up` báo `port is already allocated` | Cổng 3307 đã có chương trình khác dùng. Đổi cổng: `MYSQL_PORT=3308 docker compose up -d mysql` và đặt `DB_URL` trỏ tới cổng đó |
 | Navicat không thấy `restaurant_db` | Kết nối đang trỏ 3306 (XAMPP). Đổi sang port **3307** |
+| Navicat/XAMPP báo `Plugin caching_sha2_password could not be loaded` | DB tạo trước khi có cờ `mysql_native_password` trong compose. Chạy: `docker exec cs420-mysql mysql -uroot -proot123 -e "ALTER USER 'root'@'%' IDENTIFIED WITH mysql_native_password BY 'root123'; ALTER USER 'restaurant'@'%' IDENTIFIED WITH mysql_native_password BY 'restaurant123';"` |
 | `Access denied for user 'restaurant'` | Chưa tạo `application-local.yml` hoặc sai `DB_PASSWORD` |
 | `Port 8080 was already in use` | Có server khác đang chạy. Windows: `netstat -ano \| findstr :8080` rồi tắt PID đó |
 | Điện thoại không gọi được | Khác Wi-Fi, chưa mở firewall, hoặc dùng `localhost` thay vì IP LAN |
