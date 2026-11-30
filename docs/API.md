@@ -447,6 +447,9 @@ client.activate();
 ```
 > Nếu RN báo thiếu `TextEncoder`, cài `text-encoding` và import ở `App.js`.
 
+### 7.4 Trang test WebSocket
+Mở [`docs/ws-test.html`](ws-test.html) bằng trình duyệt (double-click hoặc Live Server), nhập `ws://<IP-LAN>:8080/ws`, bấm **Kết nối**. Trang subscribe cả 2 topic và in mọi sự kiện kèm giờ, tự kết nối lại sau 3 giây. Có thể truyền sẵn địa chỉ: `ws-test.html?server=ws://192.168.1.23:8080/ws`. Dùng để kiểm tra server có phát sự kiện không, trước khi nghi ngờ code App/Web.
+
 **Quy tắc đồng bộ:** mỗi lần `onConnect` (lần đầu và mỗi lần kết nối lại) client gọi lại REST (`GET /tables`, Web thêm `GET /orders?status=OPEN`) để lấy trạng thái mới nhất. Trong lúc mất kết nối, client có thể đã bỏ lỡ sự kiện; **server luôn là nguồn dữ liệu đúng**.
 
 ---

@@ -82,6 +82,16 @@ Server nghe ở `0.0.0.0:8080`, nên chỉ cần **cùng Wi-Fi** và **mở fire
 
 **3. Thử từ điện thoại:** mở trình duyệt, vào `http://<IP-LAN>:8080/api/v1/health`, phải thấy JSON.
 
+## WebSocket (realtime)
+- Endpoint: `ws://<IP-LAN>:8080/ws` (STOMP, WebSocket thuần, không SockJS). Topic: `/topic/orders`, `/topic/tables`.
+- Sự kiện chỉ phát **sau khi transaction commit** (`@TransactionalEventListener(AFTER_COMMIT)` trong `realtime/RealtimeEventListener`). Mỗi lần phát, console in một dòng, ví dụ:
+  ```
+  [WS] /topic/orders ORDER_CREATED OD-0001 (Bàn 03)
+  [WS] /topic/tables TABLE_STATUS_CHANGED Bàn 03 → OCCUPIED
+  ```
+- Test nhanh: mở [`docs/ws-test.html`](../docs/ws-test.html), bấm Kết nối, rồi gọi `POST /orders` (Swagger/Postman) → sự kiện hiện ngay.
+- Server bật heartbeat STOMP 10 giây để phát hiện kết nối chết.
+
 ## Swagger
 - Swagger UI: http://localhost:8080/swagger-ui.html
 - OpenAPI JSON: http://localhost:8080/v3/api-docs
@@ -102,7 +112,7 @@ Server nghe ở `0.0.0.0:8080`, nên chỉ cần **cùng Wi-Fi** và **mở fire
 ```
 src/main/java/com/cs420/restaurant/
 ├── RestaurantApplication.java   # main, đặt múi giờ JVM Asia/Ho_Chi_Minh
-├── config/        # CorsConfig, JacksonConfig, OpenApiConfig (WebSocketConfig ở BE-05)
+├── config/        # CorsConfig, JacksonConfig, OpenApiConfig, WebSocketConfig
 ├── common/        # ApiResponse, ErrorCode, BusinessException, GlobalExceptionHandler, TimeUtil
 ├── domain/
 │   ├── entity/    # DiningTable, MenuItem, Order, OrderItem
@@ -133,4 +143,5 @@ Nguyên tắc: controller mỏng (nhận request → gọi service → bọc `Ap
 | `Access denied for user 'restaurant'` | Chưa tạo `application-local.yml` hoặc sai `DB_PASSWORD` |
 | `Port 8080 was already in use` | Có server khác đang chạy. Windows: `netstat -ano \| findstr :8080` rồi tắt PID đó |
 | Điện thoại không gọi được | Khác Wi-Fi, chưa mở firewall, hoặc dùng `localhost` thay vì IP LAN |
-| Log tiếng Việt bị lỗi font trên Windows | Chạy `chcp 65001` trước, hoặc thêm `-Dspring-boot.run.jvmArguments="-Dstdout.encoding=UTF-8"` |
+| Log tiếng Việt bị lỗi font trên Windows (`B�n 03`) | `spring-boot:run` đã in UTF-8; chạy `chcp 65001` trong cửa sổ terminal trước khi chạy server để console hiển thị đúng (nên làm trước khi demo) |
+| `curl` trên Windows báo 400 "body phải là JSON hợp lệ" với tiếng Việt | curl.exe làm hỏng dấu khi truyền body qua tham số. Dùng Postman/Swagger, hoặc ghi body ra file UTF-8 rồi `curl --data-binary @body.json` |
