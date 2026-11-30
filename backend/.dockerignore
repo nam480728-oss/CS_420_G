@@ -1,0 +1,10 @@
+# Không đưa vào image: file build, IDE, và đặc biệt là cấu hình chứa mật khẩu local
+target/
+.idea/
+.vscode/
+*.iml
+.mvn/
+mvnw
+mvnw.cmd
+src/main/resources/application-local.yml
+*.log
