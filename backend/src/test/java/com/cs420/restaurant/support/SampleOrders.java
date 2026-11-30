@@ -18,8 +18,6 @@ public final class SampleOrders {
 
     private static final Map<Integer, MenuItem> MENU = SeedData.menuItems().stream()
             .collect(Collectors.toMap(MenuItem::getId, Function.identity()));
-    private static final Map<Integer, DiningTable> TABLES = SeedData.tables(Set.of(5, 8)).stream()
-            .collect(Collectors.toMap(DiningTable::getId, Function.identity()));
 
     private SampleOrders() {
     }
@@ -28,8 +26,9 @@ public final class SampleOrders {
         return MENU.get(id);
     }
 
+    /** Trả bản MỚI mỗi lần gọi, để test đổi trạng thái bàn không ảnh hưởng test khác. */
     public static DiningTable table(int id) {
-        return TABLES.get(id);
+        return SeedData.tables(Set.of(5, 8)).stream().filter(t -> t.getId() == id).findFirst().orElseThrow();
     }
 
     /** OD-0007, Bàn 05, Thịnh: Phở bò tái ×2 "ít hành" + Trà chanh ×1 = 125000. */

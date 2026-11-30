@@ -11,6 +11,7 @@ import com.cs420.restaurant.domain.enums.TableStatus;
 import com.cs420.restaurant.dto.request.AddItemsRequest;
 import com.cs420.restaurant.dto.request.CreateOrderRequest;
 import com.cs420.restaurant.dto.request.OrderItemRequest;
+import com.cs420.restaurant.dto.request.PayOrderRequest;
 import com.cs420.restaurant.dto.response.OrderResponse;
 import com.cs420.restaurant.realtime.EventType;
 import com.cs420.restaurant.realtime.OrderChangedEvent;
@@ -253,6 +254,58 @@ class OrderServiceTest {
         when(orderRepository.findByIdForUpdate(99)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> orderService.addItems(99, new AddItemsRequest(List.of(new OrderItemRequest(1, 1, null)))))
+                .hasMessage("Không tìm thấy order 99")
+                .extracting("errorCode").isEqualTo(ErrorCode.NOT_FOUND);
+    }
+
+    // ---------- payOrder ----------
+
+    @Test
+    void payOrderMarksPaidAndFreesTable() {
+        Order od7 = SampleOrders.od0007();
+        DiningTable b05 = od7.getTable();
+        when(orderRepository.findByIdForUpdate(7)).thenReturn(Optional.of(od7));
+        when(tableRepository.findByIdForUpdate(5)).thenReturn(Optional.of(b05));
+
+        OrderResponse res = orderService.payOrder(7, new PayOrderRequest(PaymentMethod.TRANSFER));
+
+        assertThat(res.status()).isEqualTo(OrderStatus.PAID);
+        assertThat(res.paymentMethod()).isEqualTo(PaymentMethod.TRANSFER);
+        assertThat(res.paidAt()).isNotNull();
+        assertThat(res.paidAt().getNano()).isZero();             // không có mili-giây
+        assertThat(res.total()).isEqualTo(125000L);               // tổng tiền giữ nguyên
+        assertThat(b05.getStatus()).isEqualTo(TableStatus.AVAILABLE);
+
+        ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
+        verify(events, times(2)).publishEvent(captor.capture());
+        assertThat(captor.getAllValues()).containsExactly(
+                new OrderChangedEvent(EventType.ORDER_PAID, 7, "OD-0007", "Bàn 05"),
+                new TableStatusChangedEvent(5, "Bàn 05", TableStatus.AVAILABLE));
+    }
+
+    @Test
+    void payingTwiceThrowsOrderAlreadyPaid() {
+        Order od7 = SampleOrders.od0007();
+        LocalDateTime firstPaidAt = LocalDateTime.of(2026, 12, 2, 11, 45);
+        od7.setStatus(OrderStatus.PAID);
+        od7.setPaymentMethod(PaymentMethod.CASH);
+        od7.setPaidAt(firstPaidAt);
+        when(orderRepository.findByIdForUpdate(7)).thenReturn(Optional.of(od7));
+
+        assertThatThrownBy(() -> orderService.payOrder(7, new PayOrderRequest(PaymentMethod.TRANSFER)))
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("Order OD-0007 đã được thanh toán")
+                .extracting("errorCode").isEqualTo(ErrorCode.ORDER_ALREADY_PAID);
+        assertThat(od7.getPaymentMethod()).isEqualTo(PaymentMethod.CASH);   // không bị ghi đè
+        assertThat(od7.getPaidAt()).isEqualTo(firstPaidAt);
+        verify(events, never()).publishEvent(any());
+    }
+
+    @Test
+    void payUnknownOrderThrowsNotFound() {
+        when(orderRepository.findByIdForUpdate(99)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> orderService.payOrder(99, new PayOrderRequest(PaymentMethod.CASH)))
                 .hasMessage("Không tìm thấy order 99")
                 .extracting("errorCode").isEqualTo(ErrorCode.NOT_FOUND);
     }
