@@ -4,6 +4,7 @@ import com.cs420.restaurant.common.ApiResponse;
 import com.cs420.restaurant.domain.enums.OrderStatus;
 import com.cs420.restaurant.dto.request.AddItemsRequest;
 import com.cs420.restaurant.dto.request.CreateOrderRequest;
+import com.cs420.restaurant.dto.request.PayOrderRequest;
 import com.cs420.restaurant.dto.response.OrderResponse;
 import com.cs420.restaurant.service.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Tag(name = "Orders", description = "Gọi món, thêm món, xem order")
+@Tag(name = "Orders", description = "Gọi món, thêm món, xem order, thanh toán")
 @RestController
 @RequestMapping("/api/v1/orders")
 @RequiredArgsConstructor
@@ -49,6 +50,15 @@ public class OrderController {
                                                @Valid @RequestBody AddItemsRequest request) {
         OrderResponse order = orderService.addItems(id, request);
         return ApiResponse.ok("Đã thêm món vào order " + order.orderCode(), order);
+    }
+
+    @Operation(summary = "Thanh toán order, trả bàn",
+            description = "Body {\"paymentMethod\": \"CASH\" | \"TRANSFER\"}. Lỗi: 400 VALIDATION_ERROR, 404 NOT_FOUND, "
+                    + "409 ORDER_ALREADY_PAID. Thành công: phát ORDER_PAID + TABLE_STATUS_CHANGED(AVAILABLE) sau commit.")
+    @PostMapping("/{id}/pay")
+    public ApiResponse<OrderResponse> payOrder(@PathVariable Integer id, @Valid @RequestBody PayOrderRequest request) {
+        OrderResponse order = orderService.payOrder(id, request);
+        return ApiResponse.ok("Đã thanh toán order " + order.orderCode(), order);
     }
 
     @Operation(summary = "Chi tiết order", description = "Lỗi: 404 NOT_FOUND.")

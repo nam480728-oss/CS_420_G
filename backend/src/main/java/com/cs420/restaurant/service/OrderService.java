@@ -12,6 +12,7 @@ import com.cs420.restaurant.domain.enums.TableStatus;
 import com.cs420.restaurant.dto.request.AddItemsRequest;
 import com.cs420.restaurant.dto.request.CreateOrderRequest;
 import com.cs420.restaurant.dto.request.OrderItemRequest;
+import com.cs420.restaurant.dto.request.PayOrderRequest;
 import com.cs420.restaurant.dto.response.OrderResponse;
 import com.cs420.restaurant.mapper.OrderMapper;
 import com.cs420.restaurant.realtime.EventType;
@@ -99,6 +100,38 @@ public class OrderService {
                 order.getOrderCode(), order.getTable().getName()));
 
         log.info("[ORDER] Thêm {} món vào {} – total {} đ", newItems.size(), order.getOrderCode(), order.getTotal());
+        return OrderMapper.toResponse(order);
+    }
+
+    /**
+     * Thanh toán: khóa dòng order → đã PAID thì 409 → ghi PAID, paidAt, paymentMethod → bàn về AVAILABLE.
+     * Tất cả trong 1 transaction; ORDER_PAID + TABLE_STATUS_CHANGED phát sau commit.
+     */
+    @Transactional
+    public OrderResponse payOrder(Integer orderId, PayOrderRequest req) {
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> BusinessException.notFound("Không tìm thấy order " + orderId));
+
+        if (order.getStatus() == OrderStatus.PAID) {
+            throw new BusinessException(ErrorCode.ORDER_ALREADY_PAID,
+                    "Order " + order.getOrderCode() + " đã được thanh toán");
+        }
+
+        // Khóa cả dòng bàn để không chen ngang với 1 lượt mở order khác trên cùng bàn
+        DiningTable table = tableRepository.findByIdForUpdate(order.getTable().getId())
+                .orElseThrow(() -> BusinessException.notFound("Không tìm thấy bàn " + order.getTable().getId()));
+
+        order.setStatus(OrderStatus.PAID);
+        order.setPaymentMethod(req.paymentMethod());
+        order.setPaidAt(TimeUtil.now());
+        table.setStatus(TableStatus.AVAILABLE);
+
+        events.publishEvent(new OrderChangedEvent(EventType.ORDER_PAID, order.getId(),
+                order.getOrderCode(), table.getName()));
+        events.publishEvent(new TableStatusChangedEvent(table.getId(), table.getName(), TableStatus.AVAILABLE));
+
+        log.info("[ORDER] Thanh toán {} ({}) – {} đ, {}", order.getOrderCode(), table.getName(),
+                order.getTotal(), req.paymentMethod());
         return OrderMapper.toResponse(order);
     }
 
