@@ -5,7 +5,9 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080/api/v1", "type": "string" }
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1", "type": "string" },
+    { "key": "tableId", "value": "5", "type": "string" },
+    { "key": "orderId", "value": "1", "type": "string" }
   ],
   "event": [
     {
@@ -118,6 +120,257 @@
             "header": [],
             "url": { "raw": "{{baseUrl}}/menu-items", "host": ["{{baseUrl}}"], "path": ["menu-items"] },
             "description": "Danh sách món. Mẫu: docs/mock/menu-items.json."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Order",
+      "description": "BE-04. Chạy theo thứ tự (Run folder). Bàn {{tableId}} phải đang TRỐNG trước khi chạy; request đầu lưu id order vừa mở vào biến {{orderId}}.",
+      "item": [
+        {
+          "name": "POST orders – mở order (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const o = pm.response.json().data;",
+                  "pm.collectionVariables.set('orderId', o.id);",
+                  "pm.test('Order OPEN, orderCode OD-xxxx, total 125000, itemCount 3', function () {",
+                  "    pm.expect(o).to.have.all.keys('id','orderCode','status','table','waiterName','note','items','itemCount','total','paymentMethod','createdAt','paidAt');",
+                  "    pm.expect(o.status).to.eql('OPEN');",
+                  "    pm.expect(o.orderCode).to.eql('OD-' + String(o.id).padStart(4, '0'));",
+                  "    pm.expect(o.total).to.eql(125000);",
+                  "    pm.expect(o.itemCount).to.eql(3);",
+                  "    pm.expect(o.paymentMethod).to.be.null;",
+                  "    pm.expect(o.paidAt).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableId\": {{tableId}},\n  \"waiterName\": \"Thịnh\",\n  \"note\": \"\",\n  \"items\": [\n    { \"menuItemId\": 1, \"quantity\": 2, \"note\": \"ít hành\" },\n    { \"menuItemId\": 11, \"quantity\": 1, \"note\": \"\" }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
+            "description": "Phở bò tái ×2 (ít hành) + Trà chanh ×1 = 125.000 ₫."
+          }
+        },
+        {
+          "name": "POST orders – mở lại bàn đang có khách (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 TABLE_OCCUPIED', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "    pm.expect(pm.response.json().errorCode).to.eql('TABLE_OCCUPIED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableId\": {{tableId}},\n  \"waiterName\": \"Tú\",\n  \"items\": [ { \"menuItemId\": 2, \"quantity\": 1 } ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] }
+          }
+        },
+        {
+          "name": "POST orders/{id}/items – thêm món",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const o = pm.response.json().data;",
+                  "pm.test('Thêm dòng mới, total tăng lên 135000', function () {",
+                  "    pm.expect(o.items).to.have.lengthOf(3);",
+                  "    pm.expect(o.total).to.eql(135000);",
+                  "    pm.expect(o.itemCount).to.eql(4);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"items\": [ { \"menuItemId\": 15, \"quantity\": 1, \"note\": \"\" } ]\n}" },
+            "url": { "raw": "{{baseUrl}}/orders/{{orderId}}/items", "host": ["{{baseUrl}}"], "path": ["orders", "{{orderId}}", "items"] },
+            "description": "Thêm Nước suối ×1 (10.000 ₫)."
+          }
+        },
+        {
+          "name": "POST orders/{id}/items – món đã hết (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 MENU_ITEM_UNAVAILABLE', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().errorCode).to.eql('MENU_ITEM_UNAVAILABLE');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"items\": [ { \"menuItemId\": 9, \"quantity\": 1 } ]\n}" },
+            "url": { "raw": "{{baseUrl}}/orders/{{orderId}}/items", "host": ["{{baseUrl}}"], "path": ["orders", "{{orderId}}", "items"] },
+            "description": "Bánh xèo (id 9) đang hết."
+          }
+        },
+        {
+          "name": "POST orders – items rỗng (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 VALIDATION_ERROR', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().errorCode).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"tableId\": 3,\n  \"waiterName\": \"Thịnh\",\n  \"items\": []\n}" },
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] }
+          }
+        },
+        {
+          "name": "GET orders/{id} – chi tiết",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Đúng order vừa mở', function () {",
+                  "    const o = pm.response.json().data;",
+                  "    pm.expect(o.id).to.eql(Number(pm.collectionVariables.get('orderId')));",
+                  "    pm.expect(o.items[0]).to.have.all.keys('id','menuItemId','itemName','unitPrice','quantity','lineTotal','note','createdAt');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/orders/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["orders", "{{orderId}}"] },
+            "description": "Mẫu: docs/mock/order.json."
+          }
+        },
+        {
+          "name": "GET orders?status=OPEN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json().data;",
+                  "pm.test('Toàn OPEN, sắp createdAt tăng dần, có order vừa mở', function () {",
+                  "    list.forEach(o => pm.expect(o.status).to.eql('OPEN'));",
+                  "    const times = list.map(o => o.createdAt);",
+                  "    pm.expect(times).to.eql([...times].sort());",
+                  "    pm.expect(list.map(o => o.id)).to.include(Number(pm.collectionVariables.get('orderId')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?status=OPEN",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [{ "key": "status", "value": "OPEN" }]
+            },
+            "description": "Mẫu: docs/mock/orders-open.json."
+          }
+        },
+        {
+          "name": "GET orders?status=XYZ (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 VALIDATION_ERROR', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().errorCode).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?status=XYZ",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [{ "key": "status", "value": "XYZ" }]
+            }
+          }
+        },
+        {
+          "name": "GET tables – bàn đã OCCUPIED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Bàn vừa mở order là OCCUPIED và currentOrder đúng order', function () {",
+                  "    const tableId = Number(pm.collectionVariables.get('tableId'));",
+                  "    const t = pm.response.json().data.find(x => x.id === tableId);",
+                  "    pm.expect(t.status).to.eql('OCCUPIED');",
+                  "    pm.expect(t.currentOrder.id).to.eql(Number(pm.collectionVariables.get('orderId')));",
+                  "    pm.expect(t.currentOrder.itemCount).to.eql(4);",
+                  "    pm.expect(t.currentOrder.total).to.eql(135000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/tables", "host": ["{{baseUrl}}"], "path": ["tables"] }
           }
         }
       ]
