@@ -169,6 +169,44 @@ class OrderApiContractTest {
     }
 
     @Test
+    void payWithInvalidOrMissingMethodRejected() throws Exception {
+        expect400("/api/v1/orders/7/pay", "{\"paymentMethod\":\"BITCOIN\"}",
+                "Dữ liệu không hợp lệ: paymentMethod phải là một trong (CASH, TRANSFER)");
+        expect400("/api/v1/orders/7/pay", "{}", "Dữ liệu không hợp lệ: paymentMethod là bắt buộc");
+        expect400("/api/v1/orders/7/pay", "", "Dữ liệu không hợp lệ: body phải là JSON hợp lệ");
+        verify(orderRepository, never()).findByIdForUpdate(any());
+    }
+
+    @Test
+    void payReturns200WithPaidOrder() throws Exception {
+        Order od7 = SampleOrders.od0007();
+        when(orderRepository.findByIdForUpdate(7)).thenReturn(Optional.of(od7));
+        when(tableRepository.findByIdForUpdate(5)).thenReturn(Optional.of(od7.getTable()));
+
+        mvc.perform(post("/api/v1/orders/7/pay").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"paymentMethod\":\"CASH\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Đã thanh toán order OD-0007"))
+                .andExpect(jsonPath("$.data.status").value("PAID"))
+                .andExpect(jsonPath("$.data.paymentMethod").value("CASH"))
+                .andExpect(jsonPath("$.data.paidAt").value(org.hamcrest.Matchers.matchesPattern(
+                        "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}")));
+    }
+
+    @Test
+    void payAlreadyPaidReturns409() throws Exception {
+        Order od7 = SampleOrders.od0007();
+        od7.setStatus(OrderStatus.PAID);
+        when(orderRepository.findByIdForUpdate(7)).thenReturn(Optional.of(od7));
+
+        mvc.perform(post("/api/v1/orders/7/pay").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"paymentMethod\":\"CASH\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("ORDER_ALREADY_PAID"))
+                .andExpect(jsonPath("$.message").value("Order OD-0007 đã được thanh toán"));
+    }
+
+    @Test
     void invalidStatusQueryRejected() throws Exception {
         mvc.perform(get("/api/v1/orders").param("status", "XYZ"))
                 .andExpect(status().isBadRequest())

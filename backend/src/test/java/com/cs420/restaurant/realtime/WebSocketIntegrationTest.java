@@ -140,5 +140,30 @@ class WebSocketIntegrationTest {
         assertThat(added.at("/data/total").asLong()).isEqualTo(50000 + 30000 + 2 * 10000);
         assertThat(added.at("/data/items").size()).isEqualTo(3);
         assertThat(tables.poll(500, TimeUnit.MILLISECONDS)).isNull();
+
+        // 4. Thanh toán → ORDER_PAID (status PAID) + TABLE_STATUS_CHANGED về AVAILABLE
+        ResponseEntity<String> paid = post("/orders/" + orderId + "/pay", "{\"paymentMethod\":\"TRANSFER\"}");
+        assertThat(paid.getStatusCode().value()).isEqualTo(200);
+        JsonNode paidMsg = orders.poll(5, TimeUnit.SECONDS);
+        assertThat(paidMsg).isNotNull();
+        assertThat(paidMsg.get("type").asText()).isEqualTo("ORDER_PAID");
+        assertThat(paidMsg.at("/data/status").asText()).isEqualTo("PAID");
+        assertThat(paidMsg.at("/data/paymentMethod").asText()).isEqualTo("TRANSFER");
+        assertThat(paidMsg.get("data")).isEqualTo(json.readTree(paid.getBody()).get("data"));
+        JsonNode freed = tables.poll(5, TimeUnit.SECONDS);
+        assertThat(freed).isNotNull();
+        assertThat(freed.get("data").toString()).isEqualTo("{\"tableId\":10,\"status\":\"AVAILABLE\"}");
+
+        // 5. Thanh toán lần 2 → 409, thêm món vào order đã đóng → 409; không có sự kiện nào
+        assertThat(post("/orders/" + orderId + "/pay", "{\"paymentMethod\":\"CASH\"}").getStatusCode().value())
+                .isEqualTo(409);
+        assertThat(post("/orders/" + orderId + "/items", "{\"items\":[{\"menuItemId\":1,\"quantity\":1}]}")
+                .getStatusCode().value()).isEqualTo(409);
+        assertThat(orders.poll(800, TimeUnit.MILLISECONDS)).isNull();
+        assertThat(tables.poll(200, TimeUnit.MILLISECONDS)).isNull();
+
+        // 6. Bàn trống lại → mở order mới cho bàn đó được
+        assertThat(post("/orders", "{\"tableId\":10,\"waiterName\":\"Tú\",\"items\":[{\"menuItemId\":1,\"quantity\":1}]}")
+                .getStatusCode().value()).isEqualTo(201);
     }
 }
