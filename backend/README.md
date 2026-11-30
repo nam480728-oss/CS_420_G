@@ -9,7 +9,16 @@
 | Realtime | WebSocket STOMP `/ws` (BE-05) |
 | Tài liệu API | springdoc-openapi 2.10.1 → Swagger UI |
 
-## Yêu cầu
+## Chạy bằng Docker (khuyên dùng khi demo)
+Ở **gốc repo**: `docker compose up -d --build`. Lệnh này build image từ `backend/Dockerfile` (multi-stage: `maven:3.9-eclipse-temurin-17` để build, `eclipse-temurin:17-jre` để chạy), rồi chạy cùng MySQL. Backend chỉ khởi động khi MySQL đã `healthy`. Các lệnh khác xem [README gốc](../README.md#chạy-toàn-bộ-server-bằng-1-lệnh-docker).
+
+- Trong Docker, backend kết nối `mysql:3306` qua mạng nội bộ của compose, dùng biến môi trường `DB_URL`, `DB_USER`, `DB_PASSWORD`.
+- `application-local.yml` **không** được đưa vào image (đã có trong `.dockerignore`).
+- Heap Java giới hạn 384 MB (`JAVA_OPTS` trong Dockerfile).
+- Sửa code xong thì chạy `docker compose up -d --build backend` để build lại.
+- Chạy backend bằng Docker thì **không** chạy `mvnw spring-boot:run` cùng lúc, vì cả hai dùng cổng 8080.
+
+## Yêu cầu (khi phát triển)
 - **JDK 17+** (`java -version`). Không cần cài Maven, `mvnw` tự tải về.
 - **Docker Desktop** để chạy MySQL (hoặc MySQL 8 cài sẵn trên máy).
 

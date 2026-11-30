@@ -1,6 +1,6 @@
 # Tiến độ task của Nam (Back-end)
 
-Cập nhật lần cuối: 30/11/2026 (BE-06 chờ duyệt). Trello: tự tích subtask/card khi xong (theo yêu cầu của Nam).
+Cập nhật lần cuối: 30/11/2026 (BE-07 chờ duyệt). Trello: tự tích subtask/card khi xong (theo yêu cầu của Nam).
 
 | Mã task | Tên | Hạn | Trạng thái | Nhánh/PR | Ghi chú |
 |---|---|---|---|---|---|
@@ -11,8 +11,8 @@ Cập nhật lần cuối: 30/11/2026 (BE-06 chờ duyệt). Trello: tự tích 
 | BE-03 | API bàn + menu + Swagger + Postman | T3 01/12 | Đã duyệt | merge vào `develop` (d880a23) | `GET /tables` (2 query, không N+1), `GET /menu-items`; JSON khớp 100% mock |
 | BE-04 ⭐ | API Order | T4 02/12 | Đã duyệt | merge vào `develop` (e16276a) | 4 endpoint order, khóa dòng bàn/order, sự kiện sau commit |
 | BE-05 ⭐ | WebSocket STOMP realtime | T4 02/12 | Đã duyệt | merge vào `develop` (5ef900b) | `/ws` + 2 topic, phát sau commit, `docs/ws-test.html`; 56/56 test; độ trễ REST→client ~142 ms; tự kết nối lại sau khi tắt/bật server |
-| BE-06 | Thanh toán + ORDER_PAID | T5 03/12 | Chờ duyệt | `feature/BE-06-payment` | `POST /orders/{id}/pay`, khóa order + bàn, ORDER_PAID + TABLE_STATUS_CHANGED; 62/62 test; Postman 57/57 + folder "Luồng demo" |
-| BE-07 | Docker Compose + test LAN 3 thiết bị | T6 04/12 | Chưa làm | | Code freeze 23:59; merge `main`, tag `v1.0` |
+| BE-06 | Thanh toán + ORDER_PAID | T5 03/12 | Đã duyệt | merge vào `develop` (ac84b43) | `POST /orders/{id}/pay`, khóa order + bàn, ORDER_PAID + TABLE_STATUS_CHANGED; 62/62 test; Postman 57/57 + folder "Luồng demo" |
+| BE-07 | Docker Compose + test LAN 3 thiết bị | T6 04/12 | Chờ duyệt | `feature/BE-07-docker-lan` | Dockerfile + compose backend, `docs/LAN-TEST.md`; up từ đầu 19 s, stop/start giữ dữ liệu. **Còn:** test 3 thiết bị cùng Thịnh & Tú, rồi merge `main` + tag `v1.0` |
 | COM-03 | Sơ đồ kiến trúc + báo cáo Back-end | T7 05/12 | Chưa làm | | |
 | COM-04/05 | Slide + kịch bản demo | T7 05/12 – CN 06/12 | Chưa làm | | |
 

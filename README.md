@@ -61,15 +61,34 @@ CS_420_G/
 
 ## Cách chạy
 
-### Back-end (Nam)
-Cần JDK 17 và Docker Desktop. Chi tiết xem [`backend/README.md`](backend/README.md).
+### Chạy toàn bộ server bằng 1 lệnh (Docker)
+Chỉ cần **Docker Desktop**, không cần cài Java hay MySQL:
 
 ```bash
-docker compose up -d mysql                     # MySQL 8 + dữ liệu mẫu
-cd backend && ./mvnw spring-boot:run           # Windows: mvnw.cmd spring-boot:run
-curl http://localhost:8080/api/v1/health       # kiểm tra
+docker compose up -d --build                   # MySQL 8 + Backend Spring Boot (lần đầu mất vài phút)
+docker compose ps                              # mysql: healthy, backend: Up
+curl http://localhost:8080/api/v1/health       # {"success":true,...,"data":{"status":"UP",...}}
+docker compose logs -f backend                 # xem log, có dòng [WS] mỗi khi phát sự kiện
 ```
-Swagger: http://localhost:8080/swagger-ui.html · *Chạy toàn bộ bằng 1 lệnh (`docker compose up -d`): đang cập nhật (BE-07).*
+
+| Lệnh | Dùng khi |
+|---|---|
+| `docker compose stop backend` / `start backend` | Demo chịu lỗi: tắt/bật server, dữ liệu vẫn còn |
+| `docker compose down` | Tắt hết, **giữ** dữ liệu |
+| `docker compose down -v` | Tắt hết và **xóa sạch** DB (về 10 bàn trống, 15 món) |
+| `docker compose up -d --build backend` | Build lại backend sau khi sửa code |
+
+- REST: `http://<IP-LAN>:8080/api/v1` · WebSocket: `ws://<IP-LAN>:8080/ws` · Swagger: `http://<IP-LAN>:8080/swagger-ui.html`
+- Test WebSocket: mở [`docs/ws-test.html`](docs/ws-test.html). Postman: import [`docs/postman/CS420.postman_collection.json`](docs/postman/CS420.postman_collection.json).
+- Test trên 3 thiết bị qua Wi-Fi: làm theo [`docs/LAN-TEST.md`](docs/LAN-TEST.md) (IP LAN, firewall, kịch bản B1–B5).
+
+### Back-end khi phát triển (Nam)
+Cần JDK 17. Chi tiết xem [`backend/README.md`](backend/README.md).
+
+```bash
+docker compose up -d mysql                     # chỉ MySQL (cổng 3307 trên máy)
+cd backend && ./mvnw spring-boot:run           # Windows: mvnw.cmd spring-boot:run
+```
 
 ### App điện thoại (Thịnh)
 Xem [`mobile/README.md`](mobile/README.md).
