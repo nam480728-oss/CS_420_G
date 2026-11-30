@@ -1,0 +1,47 @@
+# Cấu hình chung. Mật khẩu DB KHÔNG để ở đây: dùng biến môi trường DB_PASSWORD
+# hoặc file application-local.yml (đã .gitignore, xem application-local.yml.example).
+spring:
+  application:
+    name: restaurant-backend
+  profiles:
+    default: local          # chạy không chỉ định profile thì nạp application-local.yml (nếu có)
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3307/restaurant_db?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&connectionTimeZone=Asia/Ho_Chi_Minh&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USER:restaurant}
+    password: ${DB_PASSWORD:}
+    hikari:
+      connection-timeout: 10000
+
+  sql:
+    init:
+      mode: always          # luôn chạy schema.sql + data.sql (an toàn vì dùng IF NOT EXISTS / INSERT IGNORE)
+      encoding: UTF-8
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate    # Hibernate chỉ kiểm tra, không tự tạo bảng
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Ho_Chi_Minh
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: Asia/Ho_Chi_Minh
+
+server:
+  address: 0.0.0.0          # nghe mọi card mạng để điện thoại trong LAN gọi được
+  port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    com.cs420.restaurant: INFO

@@ -1,0 +1,7 @@
+# Copy file này thành application-local.yml (cùng thư mục) rồi sửa cho máy của bạn.
+# application-local.yml đã nằm trong .gitignore, KHÔNG commit.
+# Giá trị dưới đây khớp với mặc định dev trong docker-compose.yml.
+spring:
+  datasource:
+    username: restaurant
+    password: restaurant123

@@ -62,7 +62,14 @@ CS_420_G/
 ## Cách chạy
 
 ### Back-end (Nam)
-> Đang cập nhật. Xem [`backend/README.md`](backend/README.md).
+Cần JDK 17 và Docker Desktop. Chi tiết xem [`backend/README.md`](backend/README.md).
+
+```bash
+docker compose up -d mysql                     # MySQL 8 + dữ liệu mẫu
+cd backend && ./mvnw spring-boot:run           # Windows: mvnw.cmd spring-boot:run
+curl http://localhost:8080/api/v1/health       # kiểm tra
+```
+Swagger: http://localhost:8080/swagger-ui.html · *Chạy toàn bộ bằng 1 lệnh (`docker compose up -d`): đang cập nhật (BE-07).*
 
 ### App điện thoại (Thịnh)
 Xem [`mobile/README.md`](mobile/README.md).
