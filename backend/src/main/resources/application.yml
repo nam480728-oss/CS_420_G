@@ -43,5 +43,8 @@ springdoc:
     path: /v3/api-docs
 
 logging:
+  charset:
+    console: UTF-8
+    file: UTF-8
   level:
     com.cs420.restaurant: INFO

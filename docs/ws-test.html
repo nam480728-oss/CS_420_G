@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WS Test – CS420</title>
+  <!--
+    Trang test WebSocket STOMP của backend CS_420.
+    Mở trực tiếp bằng trình duyệt (double-click) hoặc Live Server.
+    Có thể truyền sẵn địa chỉ: ws-test.html?server=ws://192.168.1.23:8080/ws
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #C2410C; --bg: #F9FAFB; --card: #FFFFFF; --text: #111827; --muted: #6B7280;
+      --border: #E5E7EB; --ok: #16A34A; --bad: #DC2626; --warn: #D97706; --code: #F3F4F6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #111827; --card: #1F2937; --text: #F9FAFB; --muted: #9CA3AF; --border: #374151; --code: #111827; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+           font: 14px/1.5 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    header { padding: 16px; border-bottom: 1px solid var(--border); background: var(--card); }
+    h1 { margin: 0 0 4px; font-size: 18px; color: var(--primary); }
+    .sub { color: var(--muted); font-size: 13px; }
+    main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input[type=text] { flex: 1 1 280px; min-width: 0; padding: 8px 10px; border: 1px solid var(--border);
+                       border-radius: 8px; background: var(--card); color: var(--text); font: inherit; }
+    button { padding: 8px 14px; border: 0; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    button:disabled { opacity: .5; cursor: default; }
+    .status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+              border: 1px solid var(--border); background: var(--card); font-weight: 600; font-size: 13px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+    .status.ok .dot { background: var(--ok); } .status.bad .dot { background: var(--bad); }
+    .status.wait .dot { background: var(--warn); animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: .3; } }
+    .counters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .counter { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+    .counter b { font-variant-numeric: tabular-nums; }
+    #log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    #log li { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    #log li.sys { color: var(--muted); font-size: 13px; padding: 4px 10px; }
+    .time { font-variant-numeric: tabular-nums; color: var(--muted); margin-right: 6px; }
+    .badge { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 12px; font-weight: 700;
+             color: #fff; margin-right: 6px; }
+    .ORDER_CREATED { background: var(--primary); } .ORDER_ITEMS_ADDED { background: #2563EB; }
+    .ORDER_PAID { background: var(--ok); } .TABLE_STATUS_CHANGED { background: #7C3AED; }
+    .topic { color: var(--muted); font-size: 12px; margin-right: 6px; }
+    details { margin-top: 4px; } summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+    pre { margin: 6px 0 0; padding: 8px; background: var(--code); border-radius: 6px; overflow-x: auto; font-size: 12px; }
+    .empty { color: var(--muted); text-align: center; padding: 24px; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>🔌 WS Test – CS420 Restaurant</h1>
+  <div class="sub">Subscribe <code>/topic/orders</code> và <code>/topic/tables</code>, in mọi sự kiện server đẩy xuống. Tự kết nối lại sau 3 giây khi mất kết nối.</div>
+</header>
+<main>
+  <div class="bar">
+    <input id="url" type="text" spellcheck="false" aria-label="Địa chỉ WebSocket">
+    <button id="btnConnect" class="btn-primary">Kết nối</button>
+    <button id="btnDisconnect" class="btn-ghost" disabled>Ngắt</button>
+    <button id="btnClear" class="btn-ghost">Xóa log</button>
+    <span id="status" class="status"><span class="dot"></span><span id="statusText">Chưa kết nối</span></span>
+  </div>
+
+  <div class="counters" id="counters"></div>
+  <ul id="log"><li class="empty" id="empty">Chưa có sự kiện. Bấm "Kết nối", rồi gọi POST /orders (App, Postman hoặc Swagger).</li></ul>
+</main>
+
+<script>
+  const TYPES = ['ORDER_CREATED', 'ORDER_ITEMS_ADDED', 'ORDER_PAID', 'TABLE_STATUS_CHANGED'];
+  const counts = Object.fromEntries(TYPES.map(t => [t, 0]));
+  const $ = id => document.getElementById(id);
+  const urlInput = $('url');
+  let client = null;
+
+  // Địa chỉ mặc định: ?server=... > lần dùng trước > cùng host với trang > localhost
+  const param = new URLSearchParams(location.search).get('server');
+  let saved = null;
+  try { saved = localStorage.getItem('ws-test-url'); } catch (e) { /* bỏ qua */ }
+  const sameHost = location.hostname && location.protocol.startsWith('http') && location.port !== '5500'
+    ? `ws://${location.hostname}:8080/ws` : null;
+  urlInput.value = param || saved || sameHost || 'ws://localhost:8080/ws';
+
+  const pad = n => String(n).padStart(2, '0');
+  const now = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+  const money = v => Number(v).toLocaleString('vi-VN') + ' ₫';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function setStatus(kind, text) {
+    $('status').className = 'status ' + kind;
+    $('statusText').textContent = text;
+  }
+
+  function renderCounters() {
+    $('counters').innerHTML = TYPES.map(t =>
+      `<span class="counter"><span class="badge ${t}">${t}</span><b>${counts[t]}</b></span>`).join('');
+  }
+
+  function addLine(html, cls) {
+    $('empty')?.remove();
+    const li = document.createElement('li');
+    if (cls) li.className = cls;
+    li.innerHTML = html;
+    $('log').prepend(li);        // mới nhất lên đầu
+  }
+
+  function sys(text) { addLine(`<span class="time">${now()}</span>${esc(text)}`, 'sys'); }
+
+  function summary(msg) {
+    const d = msg.data || {};
+    if (msg.type === 'TABLE_STATUS_CHANGED') return `Bàn id ${d.tableId} → <b>${esc(d.status)}</b>`;
+    const table = d.table ? d.table.name : '?';
+    let s = `<b>${esc(d.orderCode)}</b> · ${esc(table)} · ${d.itemCount} món · ${money(d.total)} · NV ${esc(d.waiterName)}`;
+    if (msg.type === 'ORDER_PAID') s += ` · ${esc(d.paymentMethod)} lúc ${esc(String(d.paidAt).slice(11))}`;
+    return s;
+  }
+
+  function onMessage(topic, frame) {
+    let msg;
+    try { msg = JSON.parse(frame.body); } catch (e) { sys('Message không phải JSON: ' + frame.body); return; }
+    if (counts[msg.type] !== undefined) counts[msg.type]++;
+    renderCounters();
+    addLine(`<span class="time">${now()}</span><span class="topic">${esc(topic)}</span>` +
+      `<span class="badge ${esc(msg.type)}">${esc(msg.type)}</span>${summary(msg)}` +
+      `<details><summary>JSON (server timestamp ${esc(msg.timestamp)})</summary><pre>${esc(JSON.stringify(msg, null, 2))}</pre></details>`);
+  }
+
+  function connect() {
+    const url = urlInput.value.trim();
+    try { localStorage.setItem('ws-test-url', url); } catch (e) { /* bỏ qua */ }
+    client = new StompJs.Client({
+      brokerURL: url,
+      reconnectDelay: 3000,          // giống App/Web: tự kết nối lại mỗi 3 giây
+      heartbeatIncoming: 10000,
+      heartbeatOutgoing: 10000,
+      onConnect: () => {
+        setStatus('ok', 'Đã kết nối');
+        sys('Đã kết nối ' + url + ' – subscribe /topic/orders, /topic/tables');
+        client.subscribe('/topic/orders', f => onMessage('/topic/orders', f));
+        client.subscribe('/topic/tables', f => onMessage('/topic/tables', f));
+      },
+      onWebSocketClose: () => {
+        if (client && client.active) {
+          setStatus('bad', 'Mất kết nối – thử lại sau 3 giây…');
+          sys('Mất kết nối, tự thử lại sau 3 giây');
+        }
+      },
+      onStompError: f => sys('Lỗi STOMP: ' + (f.headers.message || f.body)),
+    });
+    setStatus('wait', 'Đang kết nối…');
+    client.activate();
+    $('btnConnect').disabled = true;
+    $('btnDisconnect').disabled = false;
+    urlInput.disabled = true;
+  }
+
+  async function disconnect() {
+    if (client) await client.deactivate();
+    client = null;
+    setStatus('', 'Chưa kết nối');
+    sys('Đã ngắt kết nối');
+    $('btnConnect').disabled = false;
+    $('btnDisconnect').disabled = true;
+    urlInput.disabled = false;
+  }
+
+  $('btnConnect').onclick = connect;
+  $('btnDisconnect').onclick = disconnect;
+  $('btnClear').onclick = () => {
+    TYPES.forEach(t => counts[t] = 0);
+    renderCounters();
+    $('log').innerHTML = '<li class="empty" id="empty">Đã xóa log.</li>';
+  };
+  urlInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !$('btnConnect').disabled) connect(); });
+
+  renderCounters();
+  if (typeof StompJs === 'undefined') {
+    setStatus('bad', 'Không tải được thư viện STOMP (cần Internet để tải CDN)');
+    $('btnConnect').disabled = true;
+  }
+</script>
+</body>
+</html>

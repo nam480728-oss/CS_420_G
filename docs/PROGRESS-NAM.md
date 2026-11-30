@@ -1,6 +1,6 @@
 # Tiến độ task của Nam (Back-end)
 
-Cập nhật lần cuối: 30/11/2026 (BE-04 chờ duyệt).
+Cập nhật lần cuối: 30/11/2026 (BE-05 chờ duyệt).
 
 | Mã task | Tên | Hạn | Trạng thái | Nhánh/PR | Ghi chú |
 |---|---|---|---|---|---|
@@ -9,8 +9,8 @@ Cập nhật lần cuối: 30/11/2026 (BE-04 chờ duyệt).
 | COM-00 | Kickoff cho nhóm | T2 30/11 | Đã duyệt | `develop` (903dc7d) | `docs/KICKOFF.md`: tin nhắn, checklist, nội dung họp |
 | BE-01 | Khởi tạo Spring Boot + MySQL + dữ liệu mẫu | T2 30/11 | Đã duyệt | merge vào `develop` (eb479f1) | Spring Boot 3.5.16, Java 17. MySQL Docker ở cổng 3307 (XAMPP giữ 3306), auth `mysql_native_password` cho Navicat |
 | BE-03 | API bàn + menu + Swagger + Postman | T3 01/12 | Đã duyệt | merge vào `develop` (d880a23) | `GET /tables` (2 query, không N+1), `GET /menu-items`; JSON khớp 100% mock |
-| BE-04 ⭐ | API Order | T4 02/12 | Chờ duyệt | `feature/BE-04-order-api` | 4 endpoint order, khóa dòng bàn/order, sự kiện sau commit (đang log); 48/48 test; Postman 33/33 |
-| BE-05 ⭐ | WebSocket STOMP realtime | T4 02/12 | Chưa làm | | Lõi demo |
+| BE-04 ⭐ | API Order | T4 02/12 | Đã duyệt | merge vào `develop` (e16276a) | 4 endpoint order, khóa dòng bàn/order, sự kiện sau commit |
+| BE-05 ⭐ | WebSocket STOMP realtime | T4 02/12 | Chờ duyệt | `feature/BE-05-websocket` | `/ws` + 2 topic, phát sau commit, `docs/ws-test.html`; 56/56 test; độ trễ REST→client ~142 ms; tự kết nối lại sau khi tắt/bật server |
 | BE-06 | Thanh toán + ORDER_PAID | T5 03/12 | Chưa làm | | |
 | BE-07 | Docker Compose + test LAN 3 thiết bị | T6 04/12 | Chưa làm | | Code freeze 23:59; merge `main`, tag `v1.0` |
 | COM-03 | Sơ đồ kiến trúc + báo cáo Back-end | T7 05/12 | Chưa làm | | |
