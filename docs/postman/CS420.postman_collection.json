@@ -1,0 +1,126 @@
+{
+  "info": {
+    "name": "CS420 Restaurant API",
+    "description": "Bộ request cho RESTful Web Service CS_420 (base /api/v1). Đổi biến `baseUrl` sang IP LAN của máy server khi test từ máy khác, ví dụ http://192.168.1.23:8080/api/v1. Hợp đồng đầy đủ: docs/API.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1", "type": "string" }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Kiểm tra chung cho MỌI request: khung response chuẩn",
+          "pm.test('Khung response {success, message, errorCode, data}', function () {",
+          "    const body = pm.response.json();",
+          "    pm.expect(body).to.have.all.keys('success', 'message', 'errorCode', 'data');",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Đọc dữ liệu",
+      "description": "API đọc: health, bàn, menu (BE-01, BE-03).",
+      "item": [
+        {
+          "name": "GET health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('status = UP, serverTime đúng định dạng', function () {",
+                  "    const d = pm.response.json().data;",
+                  "    pm.expect(d.status).to.eql('UP');",
+                  "    pm.expect(d.serverTime).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] },
+            "description": "Kiểm tra server còn sống."
+          }
+        },
+        {
+          "name": "GET tables",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const tables = pm.response.json().data;",
+                  "pm.test('Có 10 bàn, sắp theo code', function () {",
+                  "    pm.expect(tables).to.have.lengthOf(10);",
+                  "    const codes = tables.map(t => t.code);",
+                  "    pm.expect(codes).to.eql([...codes].sort());",
+                  "});",
+                  "pm.test('Bàn OCCUPIED có currentOrder, bàn AVAILABLE có currentOrder = null', function () {",
+                  "    tables.forEach(t => {",
+                  "        pm.expect(t).to.have.all.keys('id', 'code', 'name', 'area', 'capacity', 'status', 'currentOrder');",
+                  "        if (t.status === 'OCCUPIED') {",
+                  "            pm.expect(t.currentOrder).to.have.all.keys('id', 'orderCode', 'itemCount', 'total', 'createdAt');",
+                  "        } else {",
+                  "            pm.expect(t.currentOrder).to.be.null;",
+                  "        }",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/tables", "host": ["{{baseUrl}}"], "path": ["tables"] },
+            "description": "Danh sách bàn kèm order OPEN (currentOrder). Mẫu: docs/mock/tables.json."
+          }
+        },
+        {
+          "name": "GET menu-items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const items = pm.response.json().data;",
+                  "pm.test('Có 15 món, Món chính → Món phụ → Đồ uống', function () {",
+                  "    pm.expect(items).to.have.lengthOf(15);",
+                  "    const rank = { 'Món chính': 0, 'Món phụ': 1, 'Đồ uống': 2 };",
+                  "    for (let i = 1; i < items.length; i++) {",
+                  "        const a = items[i - 1], b = items[i];",
+                  "        pm.expect(rank[a.category] < rank[b.category] || (rank[a.category] === rank[b.category] && a.id < b.id)).to.be.true;",
+                  "    }",
+                  "});",
+                  "pm.test('Bánh xèo (id 9) đang hết', function () {",
+                  "    pm.expect(items.find(m => m.id === 9).available).to.be.false;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/menu-items", "host": ["{{baseUrl}}"], "path": ["menu-items"] },
+            "description": "Danh sách món. Mẫu: docs/mock/menu-items.json."
+          }
+        }
+      ]
+    }
+  ]
+}
