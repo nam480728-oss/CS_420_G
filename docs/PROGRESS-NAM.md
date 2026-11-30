@@ -1,14 +1,14 @@
 # Tiến độ task của Nam (Back-end)
 
-Cập nhật lần cuối: 30/11/2026 (sau GIAI ĐOẠN 0).
+Cập nhật lần cuối: 30/11/2026 (BE-03 chờ duyệt).
 
 | Mã task | Tên | Hạn | Trạng thái | Nhánh/PR | Ghi chú |
 |---|---|---|---|---|---|
-| COM-01 | Dựng khung repo | T2 30/11 | Chờ duyệt | `main` (b01659f), `develop` | README, .gitignore, .gitattributes, .editorconfig, README giữ chỗ, PR template |
-| BE-02 | API Contract + mock JSON | T2 30/11 | Chờ duyệt | `develop` (ab68c65) | `docs/API.md`, `CONVENTIONS.md`, `CHANGELOG-API.md`, 8 file mock đã kiểm tra bằng script |
-| COM-00 | Kickoff cho nhóm | T2 30/11 | Chờ duyệt | `develop` (903dc7d) | `docs/KICKOFF.md`: tin nhắn, checklist, nội dung họp |
-| BE-01 | Khởi tạo Spring Boot + MySQL + dữ liệu mẫu | T2 30/11 | Chờ duyệt | `feature/BE-01-init-backend` | Spring Boot 3.5.16, Java 17; 16/16 test qua; chưa merge |
-| BE-03 | API bàn + menu + Swagger + Postman | T3 01/12 | Chưa làm | | |
+| COM-01 | Dựng khung repo | T2 30/11 | Đã duyệt | `main` (b01659f), `develop` | README, .gitignore, .gitattributes, .editorconfig, README giữ chỗ, PR template. `plan_Nam.md` đã gỡ khỏi repo (.gitignore) |
+| BE-02 | API Contract + mock JSON | T2 30/11 | Đã duyệt | `develop` (ab68c65) | `docs/API.md`, `CONVENTIONS.md`, `CHANGELOG-API.md`, 8 file mock đã kiểm tra bằng script |
+| COM-00 | Kickoff cho nhóm | T2 30/11 | Đã duyệt | `develop` (903dc7d) | `docs/KICKOFF.md`: tin nhắn, checklist, nội dung họp |
+| BE-01 | Khởi tạo Spring Boot + MySQL + dữ liệu mẫu | T2 30/11 | Đã duyệt | merge vào `develop` (eb479f1) | Spring Boot 3.5.16, Java 17. MySQL Docker ở cổng 3307 (XAMPP giữ 3306), auth `mysql_native_password` cho Navicat |
+| BE-03 | API bàn + menu + Swagger + Postman | T3 01/12 | Chờ duyệt | `feature/BE-03-read-api` | `GET /tables` (2 query, không N+1), `GET /menu-items`; JSON khớp 100% mock; 22/22 test |
 | BE-04 ⭐ | API Order | T4 02/12 | Chưa làm | | Lõi demo |
 | BE-05 ⭐ | WebSocket STOMP realtime | T4 02/12 | Chưa làm | | Lõi demo |
 | BE-06 | Thanh toán + ORDER_PAID | T5 03/12 | Chưa làm | | |
@@ -21,4 +21,5 @@ Cập nhật lần cuối: 30/11/2026 (sau GIAI ĐOẠN 0).
 ## Môi trường máy Nam (đã cài ngày 30/11)
 - JDK: Temurin 17.0.21 (`C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot`)
 - Docker Desktop 4.100.1 (engine 29.9.3) + WSL 2
-- IP LAN lúc cài đặt: `192.168.1.48` (Wi-Fi, có thể đổi khi đổi mạng)
+- MySQL Docker: `localhost:3307` (Navicat: kết nối "CS420 Docker", root / root123)
+- IP LAN: `192.168.1.48` (sáng 30/11) → `10.168.173.89` (trưa 30/11, mạng **Public**). Đổi mạng là đổi IP, phải báo Thịnh/Tú

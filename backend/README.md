@@ -74,6 +74,9 @@ Server nghe ở `0.0.0.0:8080`, nên chỉ cần **cùng Wi-Fi** và **mở fire
   New-NetFirewallRule -DisplayName "CS420 Backend 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private,Domain
   ```
   Lần đầu chạy Java, nếu Windows hỏi *"Allow access"* thì tick **Private networks** rồi bấm Allow. Mạng Wi-Fi phải để chế độ **Private** (Settings → Network → Wi-Fi → Network profile type).
+  > ⚠️ Kiểm tra loại mạng: `Get-NetConnectionProfile`. Nếu `NetworkCategory` là **Public** (hay gặp với Wi-Fi trường, quán cà phê, hotspot điện thoại) thì firewall chặn máy khác. Cách 1: đổi Wi-Fi sang **Private** như trên. Cách 2 (không đổi được): thêm `Public` vào rule: `-Profile Private,Domain,Public`, demo xong thì xóa rule bằng `Remove-NetFirewallRule -DisplayName "CS420 Backend 8080"`.
+  >
+  > IP LAN **đổi khi đổi mạng Wi-Fi**. Mỗi lần đổi mạng phải lấy lại IP và báo Thịnh/Tú sửa `API_BASE_URL`, `WS_URL`.
 - **macOS:** System Settings → Network → Firewall → cho phép `java` nhận kết nối đến.
 - **Linux (ufw):** `sudo ufw allow 8080/tcp`.
 
