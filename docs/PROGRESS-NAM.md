@@ -1,6 +1,6 @@
 # Tiến độ task của Nam (Back-end)
 
-Cập nhật lần cuối: 30/11/2026 (COM-03 chờ duyệt). Trello: tự tích subtask/card khi xong (theo yêu cầu của Nam).
+Cập nhật lần cuối: 30/11/2026 (Task 7 chờ duyệt). Trello: tự tích subtask/card khi xong (theo yêu cầu của Nam).
 
 | Mã task | Tên | Hạn | Trạng thái | Nhánh/PR | Ghi chú |
 |---|---|---|---|---|---|
@@ -13,8 +13,8 @@ Cập nhật lần cuối: 30/11/2026 (COM-03 chờ duyệt). Trello: tự tích
 | BE-05 ⭐ | WebSocket STOMP realtime | T4 02/12 | Đã duyệt | merge vào `develop` (5ef900b) | `/ws` + 2 topic, phát sau commit, `docs/ws-test.html`; 56/56 test; độ trễ REST→client ~142 ms; tự kết nối lại sau khi tắt/bật server |
 | BE-06 | Thanh toán + ORDER_PAID | T5 03/12 | Đã duyệt | merge vào `develop` (ac84b43) | `POST /orders/{id}/pay`, khóa order + bàn, ORDER_PAID + TABLE_STATUS_CHANGED; 62/62 test; Postman 57/57 + folder "Luồng demo" |
 | BE-07 | Docker Compose + test LAN 3 thiết bị | T6 04/12 | Đã duyệt (chờ test LAN) | merge vào `develop` (d58c344) | Dockerfile + compose backend, `docs/LAN-TEST.md`; up từ đầu 19 s, stop/start giữ dữ liệu. **Còn:** test 3 thiết bị cùng Thịnh & Tú, rồi merge `main` + tag `v1.0` |
-| COM-03 | Sơ đồ kiến trúc + báo cáo Back-end | T7 05/12 | Chờ duyệt | `feature/COM-03-report-backend` | 7 sơ đồ Mermaid + PNG, `docs/report/backend.md`, dàn ý `docs/report/README.md`. Còn: Thịnh/Tú viết `app.md`, `web.md`; gộp bản cuối |
-| COM-04/05 | Slide + kịch bản demo | T7 05/12 – CN 06/12 | Chưa làm | | |
+| COM-03 | Sơ đồ kiến trúc + báo cáo Back-end | T7 05/12 | Đã duyệt (phần Nam) | merge vào `develop` (1153f9a) | 7 sơ đồ Mermaid + PNG, `docs/report/backend.md`, dàn ý `docs/report/README.md`. Còn: Thịnh/Tú viết `app.md`, `web.md`; gộp bản cuối |
+| COM-04/05 | Slide + kịch bản demo | T7 05/12 – CN 06/12 | Chờ duyệt | `feature/COM-05-demo-slides` | `docs/DEMO.md` (chuẩn bị, B0–B5 có lời nói, dự phòng, 12 câu hỏi đáp), `docs/report/slides-backend.md` (slide 3–5). Còn: chạy thử 2 lần, demo |
 
 **Trạng thái:** Chưa làm / Đang làm / Chờ duyệt / Đã duyệt.
 
