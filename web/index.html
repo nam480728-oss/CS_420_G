@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thu Ngân POS – CS_420_G</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <!-- STOMP over WebSocket (CDN theo web/README.md) -->
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Thanh tiêu đề trên cùng -->
+    <header class="topbar">
+      <div class="topbar__brand">
+        <img src="./assets/logo.svg" alt="Logo Thu ngân" class="topbar__logo" />
+        <div>
+          <h1 class="topbar__title">Thu Ngân POS</h1>
+          <p class="topbar__subtitle">CS_420_G • Đồng bộ gọi món realtime</p>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <span id="modeBadge" class="badge badge--mock">MOCK</span>
+
+        <div id="connectionStatus" class="conn-pill conn-pill--connecting" title="Trạng thái kết nối WebSocket">
+          <span class="conn-pill__dot"></span>
+          <span id="connectionText" class="conn-pill__text">Đang khởi tạo...</span>
+        </div>
+
+        <button id="soundToggleBtn" type="button" class="btn btn--ghost" title="Bật/tắt âm báo khi có order mới">
+          <span id="soundIcon">🔔</span>
+          <span id="soundLabel">Âm báo: Bật</span>
+        </button>
+
+        <button id="refreshBtn" type="button" class="btn btn--secondary" title="Tải lại sơ đồ bàn và danh sách order">
+          ↻ Làm mới
+        </button>
+      </div>
+    </header>
+
+    <!-- Vùng làm việc chính: Trái (Sơ đồ bàn + Order mở) & Phải (Chi tiết Order + Thanh toán) -->
+    <main class="workspace">
+      <!-- VÙNG 1: SƠ ĐỒ BÀN & DANH SÁCH ORDER ĐANG MỞ (TRÁI) -->
+      <section class="panel panel--left" aria-label="Sơ đồ bàn và danh sách order">
+        <div class="panel__header">
+          <div class="panel__title-row">
+            <h2>Sơ đồ bàn</h2>
+            <div class="summary-pills" id="tableSummary">
+              <span class="summary-pill summary-pill--available">Trống: <strong id="countAvailable">0</strong></span>
+              <span class="summary-pill summary-pill--occupied">Có khách: <strong id="countOccupied">0</strong></span>
+              <span class="summary-pill summary-pill--orders">Order mở: <strong id="countOpenOrders">0</strong></span>
+            </div>
+          </div>
+          <div id="areaFilterTabs" class="filter-tabs" role="tablist" aria-label="Lọc theo khu vực"></div>
+        </div>
+
+        <div class="panel__body panel__body--split">
+          <!-- Lưới bàn theo khu vực -->
+          <div id="tablesContainer" class="tables-container">
+            <div class="empty-hint">Đang tải sơ đồ bàn...</div>
+          </div>
+
+          <!-- Danh sách Order đang mở (GET /orders?status=OPEN) -->
+          <div class="open-orders-section">
+            <div class="open-orders-section__header">
+              <h3>Order đang mở</h3>
+              <span class="text-muted" id="openOrdersHint">Chọn order để thanh toán</span>
+            </div>
+            <div id="openOrdersList" class="open-orders-list">
+              <div class="empty-hint">Đang tải danh sách order...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VÙNG 2: CHI TIẾT ORDER & THANH TOÁN (PHẢI) -->
+      <aside class="panel panel--right" aria-label="Chi tiết order và thanh toán">
+        <div class="panel__header">
+          <div class="panel__title-row">
+            <h2>Chi tiết Order</h2>
+            <span id="detailOrderBadge" class="badge badge--neutral" hidden>OPEN</span>
+          </div>
+        </div>
+
+        <div id="orderDetailBody" class="panel__body order-detail">
+          <div class="empty-state">
+            <div class="empty-state__icon">🧾</div>
+            <h3>Chưa chọn order</h3>
+            <p>Nhấn vào một <strong>bàn đang có khách</strong> hoặc chọn một mục trong <strong>Order đang mở</strong> để xem chi tiết món và thanh toán.</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- VÙNG 3: NHẬT KÝ REALTIME (DƯỚI) -->
+    <section class="panel panel--bottom" aria-label="Nhật ký realtime">
+      <div class="log-header">
+        <div class="log-header__left">
+          <h2>Nhật ký realtime</h2>
+          <span id="logCountBadge" class="badge badge--neutral">0</span>
+          <div id="logFilterTabs" class="filter-tabs filter-tabs--compact">
+            <button type="button" class="filter-tab is-active" data-log-filter="ALL">Tất cả</button>
+            <button type="button" class="filter-tab" data-log-filter="ORDER">Order</button>
+            <button type="button" class="filter-tab" data-log-filter="TABLE">Bàn</button>
+            <button type="button" class="filter-tab" data-log-filter="SYSTEM">Hệ thống</button>
+          </div>
+        </div>
+        <button id="clearLogBtn" type="button" class="btn btn--xs btn--ghost">Xóa nhật ký</button>
+      </div>
+      <div id="realtimeLogList" class="log-list" role="log" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <!-- Khung hiển thị Toast thông báo realtime -->
+  <div id="toastContainer" class="toast-container" aria-live="assertive"></div>
+
+  <!-- Scripts theo đúng thứ tự phụ thuộc -->
+  <script src="./js/config.js"></script>
+  <script src="./js/utils.js"></script>
+  <script src="./js/mock.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/socket.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
