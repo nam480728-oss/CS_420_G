@@ -1,0 +1,57 @@
+# CS_420 – Docker Compose: MySQL + Backend Spring Boot
+# Mật khẩu dưới đây là GIÁ TRỊ MẶC ĐỊNH CHO DEV; ghi đè bằng biến môi trường hoặc file .env (đã .gitignore).
+#
+#   docker compose up -d --build        # chạy toàn bộ (lần đầu build image backend)
+#   docker compose logs -f backend      # xem log, có dòng [WS] mỗi khi phát sự kiện
+#   docker compose stop backend         # demo chịu lỗi: tắt server
+#   docker compose start backend        # bật lại, dữ liệu vẫn còn trong MySQL
+#   docker compose up -d mysql          # chỉ chạy MySQL (khi chạy backend bằng mvnw trên máy)
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: cs420-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: restaurant_db
+      MYSQL_USER: ${DB_USER:-restaurant}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-restaurant123}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
+      TZ: Asia/Ho_Chi_Minh
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+07:00
+      # Kiểu mật khẩu cũ để Navicat / client XAMPP (MariaDB) đăng nhập được
+      - --default-authentication-plugin=mysql_native_password
+    ports:
+      # Máy host dùng 3307 để không trùng MySQL/XAMPP cài sẵn ở 3306. Bên trong mạng Docker vẫn là mysql:3306.
+      - "${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  backend:
+    build: ./backend
+    image: cs420-backend
+    container_name: cs420-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/restaurant_db?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&connectionTimeZone=Asia/Ho_Chi_Minh&useSSL=false&allowPublicKeyRetrieval=true
+      DB_USER: ${DB_USER:-restaurant}
+      DB_PASSWORD: ${DB_PASSWORD:-restaurant123}
+      SPRING_PROFILES_ACTIVE: docker
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql_data:

@@ -1,0 +1,77 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorCode": null,
+  "data": [
+    {
+      "id": 7,
+      "orderCode": "OD-0007",
+      "status": "OPEN",
+      "table": { "id": 5, "code": "B05", "name": "Bàn 05" },
+      "waiterName": "Thịnh",
+      "note": "",
+      "items": [
+        {
+          "id": 13,
+          "menuItemId": 1,
+          "itemName": "Phở bò tái",
+          "unitPrice": 55000,
+          "quantity": 2,
+          "lineTotal": 110000,
+          "note": "ít hành",
+          "createdAt": "2026-12-02T11:02:10"
+        },
+        {
+          "id": 14,
+          "menuItemId": 11,
+          "itemName": "Trà chanh",
+          "unitPrice": 15000,
+          "quantity": 1,
+          "lineTotal": 15000,
+          "note": "",
+          "createdAt": "2026-12-02T11:02:10"
+        }
+      ],
+      "itemCount": 3,
+      "total": 125000,
+      "paymentMethod": null,
+      "createdAt": "2026-12-02T11:02:10",
+      "paidAt": null
+    },
+    {
+      "id": 8,
+      "orderCode": "OD-0008",
+      "status": "OPEN",
+      "table": { "id": 8, "code": "B08", "name": "Bàn 08" },
+      "waiterName": "Nhân viên 4",
+      "note": "",
+      "items": [
+        {
+          "id": 15,
+          "menuItemId": 3,
+          "itemName": "Cơm tấm sườn bì chả",
+          "unitPrice": 45000,
+          "quantity": 1,
+          "lineTotal": 45000,
+          "note": "",
+          "createdAt": "2026-12-02T11:15:40"
+        },
+        {
+          "id": 16,
+          "menuItemId": 12,
+          "itemName": "Cà phê sữa đá",
+          "unitPrice": 25000,
+          "quantity": 2,
+          "lineTotal": 50000,
+          "note": "",
+          "createdAt": "2026-12-02T11:15:40"
+        }
+      ],
+      "itemCount": 3,
+      "total": 95000,
+      "paymentMethod": null,
+      "createdAt": "2026-12-02T11:15:40",
+      "paidAt": null
+    }
+  ]
+}
