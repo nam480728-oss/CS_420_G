@@ -16,6 +16,7 @@ Cập nhật lần cuối: 05/12/2026 (đã sửa và tích hợp Web của Tú 
 | COM-03 | Sơ đồ kiến trúc + báo cáo Back-end | T7 05/12 | Đã duyệt (phần Nam) | merge vào `develop` (1153f9a) | 7 sơ đồ Mermaid + PNG, `docs/report/backend.md`, dàn ý `docs/report/README.md`. Còn: Thịnh/Tú viết `app.md`, `web.md`; gộp bản cuối |
 | COM-04/05 | Slide + kịch bản demo | T7 05/12 – CN 06/12 | Đã duyệt (phần tài liệu) | merge vào `develop` | `docs/DEMO.md` (chuẩn bị, B0–B5 có lời nói, dự phòng, 12 câu hỏi đáp), `docs/report/slides-backend.md` (slide 3–5). Còn: chạy thử 2 lần, demo |
 | WEB-06 | Tích hợp Web của Tú với Back-end | T6 04/12 | Đã duyệt | `feature/WEB-06-integrate` (từ `tu-web`), merge vào `develop` | Nam cho phép sửa `web/`. Sửa tên field theo hợp đồng, tải lại dữ liệu mỗi lần kết nối, nút Thanh toán luôn thấy được, `?server=IP`. Back-end phục vụ luôn trang Web tại `http://<IP-LAN>:8080/`. 65/65 test Java, 24/24 kiểm tra trên Chrome với backend thật |
+| BE-03 (bổ sung) | Thêm 15 món cho demo | T7 05/12 | Đã duyệt | `feature/BE-03-demo-menu` | Menu 30 món (id 16–30 mới), đồng bộ `data.sql`, mock, API.md, CHANGELOG v1.0.1, Postman, test 65/65; kèm `run.bat` in link |
 
 **Trạng thái:** Chưa làm / Đang làm / Chờ duyệt / Đã duyệt.
 

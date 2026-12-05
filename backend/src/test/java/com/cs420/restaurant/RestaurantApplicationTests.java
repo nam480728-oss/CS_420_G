@@ -50,7 +50,7 @@ class RestaurantApplicationTests {
     @Test
     void contextLoadsAndSeedDataPresent() {
         assertThat(tableRepository.count()).isEqualTo(10);
-        assertThat(menuItemRepository.count()).isEqualTo(15);
+        assertThat(menuItemRepository.count()).isEqualTo(30);
 
         MenuItem banhXeo = menuItemRepository.findById(9).orElseThrow();
         assertThat(banhXeo.getName()).isEqualTo("Bánh xèo");
@@ -60,7 +60,8 @@ class RestaurantApplicationTests {
     @Test
     void menuItemsSortedByCategoryThenId() {
         List<Integer> ids = menuItemService.listMenuItems().stream().map(MenuItemResponse::id).toList();
-        assertThat(ids).containsExactly(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
+        assertThat(ids).containsExactly(1, 2, 3, 4, 5, 6, 16, 17, 18, 19, 20, 7, 8, 9, 10,
+                21, 22, 23, 24, 25, 11, 12, 13, 14, 15, 26, 27, 28, 29, 30);
     }
 
     /** Chạy query tóm tắt order trên MySQL thật; @Transactional nên rollback, không để lại dữ liệu. */

@@ -51,6 +51,21 @@ public final class SeedData {
                 {11, "Trà chanh", "Đồ uống", 15000L, true}, {12, "Cà phê sữa đá", "Đồ uống", 25000L, true},
                 {13, "Nước cam ép", "Đồ uống", 30000L, true}, {14, "Trà đào cam sả", "Đồ uống", 35000L, true},
                 {15, "Nước suối", "Đồ uống", 10000L, true},
+                {16, "Bún riêu cua", "Món chính", 45000L, true},
+                {17, "Hủ tiếu Nam Vang", "Món chính", 50000L, true},
+                {18, "Bánh canh ghẹ", "Món chính", 60000L, true},
+                {19, "Cơm chiên hải sản", "Món chính", 60000L, true},
+                {20, "Bò lúc lắc khoai tây", "Món chính", 95000L, true},
+                {21, "Nem nướng Nha Trang", "Món phụ", 45000L, true},
+                {22, "Gỏi ngó sen tôm thịt", "Món phụ", 55000L, true},
+                {23, "Đậu hũ chiên giòn", "Món phụ", 25000L, true},
+                {24, "Khoai tây chiên", "Món phụ", 30000L, true},
+                {25, "Canh chua cá lóc", "Món phụ", 55000L, true},
+                {26, "Sinh tố bơ", "Đồ uống", 40000L, true},
+                {27, "Nước dừa tươi", "Đồ uống", 30000L, true},
+                {28, "Trà sữa trân châu", "Đồ uống", 35000L, true},
+                {29, "Coca-Cola", "Đồ uống", 15000L, true},
+                {30, "Trà đá", "Đồ uống", 5000L, true},
         };
         List<MenuItem> list = new ArrayList<>();
         for (Object[] r : rows) {

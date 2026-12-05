@@ -235,7 +235,7 @@ Danh sách 10 bàn, **sắp theo `code`**. Mỗi bàn có `currentOrder` là ord
 **Lỗi:** `500 INTERNAL_ERROR`.
 
 ### 6.2 `GET /menu-items`
-Danh sách 15 món, sắp theo category (**Món chính → Món phụ → Đồ uống**) rồi theo `id`.
+Danh sách 30 món, sắp theo category (**Món chính → Món phụ → Đồ uống**) rồi theo `id`.
 
 **Response 200** – xem [`mock/menu-items.json`](mock/menu-items.json):
 ```json
@@ -487,7 +487,7 @@ Thêm các ca lỗi để demo: mở lại Bàn 05 khi đang có khách → `409
 | 9 | B09 | Bàn 09 | Tầng 2 | 6 |
 | 10 | B10 | Bàn 10 | Tầng 2 | 8 |
 
-**15 món** (`imageUrl = null`)
+**30 món** (`imageUrl = null`)
 
 | id | name | category | price | available |
 |---|---|---|---|---|
@@ -506,6 +506,21 @@ Thêm các ca lỗi để demo: mở lại Bàn 05 khi đang có khách → `409
 | 13 | Nước cam ép | Đồ uống | 30000 | true |
 | 14 | Trà đào cam sả | Đồ uống | 35000 | true |
 | 15 | Nước suối | Đồ uống | 10000 | true |
+| 16 | Bún riêu cua | Món chính | 45000 | true |
+| 17 | Hủ tiếu Nam Vang | Món chính | 50000 | true |
+| 18 | Bánh canh ghẹ | Món chính | 60000 | true |
+| 19 | Cơm chiên hải sản | Món chính | 60000 | true |
+| 20 | Bò lúc lắc khoai tây | Món chính | 95000 | true |
+| 21 | Nem nướng Nha Trang | Món phụ | 45000 | true |
+| 22 | Gỏi ngó sen tôm thịt | Món phụ | 55000 | true |
+| 23 | Đậu hũ chiên giòn | Món phụ | 25000 | true |
+| 24 | Khoai tây chiên | Món phụ | 30000 | true |
+| 25 | Canh chua cá lóc | Món phụ | 55000 | true |
+| 26 | Sinh tố bơ | Đồ uống | 40000 | true |
+| 27 | Nước dừa tươi | Đồ uống | 30000 | true |
+| 28 | Trà sữa trân châu | Đồ uống | 35000 | true |
+| 29 | Coca-Cola | Đồ uống | 15000 | true |
+| 30 | Trà đá | Đồ uống | 5000 | true |
 
 ---
 
@@ -516,7 +531,7 @@ Thư mục [`docs/mock/`](mock/) dùng khi `USE_MOCK = true`. File REST là **ng
 | File | Tương ứng | Nội dung |
 |---|---|---|
 | `tables.json` | `GET /tables` | 10 bàn; Bàn 05 (OD-0007) và Bàn 08 (OD-0008) có khách |
-| `menu-items.json` | `GET /menu-items` | 15 món, Bánh xèo hết |
+| `menu-items.json` | `GET /menu-items` | 30 món, Bánh xèo hết |
 | `order.json` | `GET /orders/7` | Chi tiết OD-0007 (Bàn 05, 125.000 ₫) |
 | `orders-open.json` | `GET /orders?status=OPEN` | [OD-0007, OD-0008] |
 | `ws-order-created.json` | `/topic/orders` | `ORDER_CREATED` OD-0009, Bàn 03, 80.000 ₫ |

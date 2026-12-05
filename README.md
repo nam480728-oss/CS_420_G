@@ -62,7 +62,11 @@ CS_420_G/
 ## Cách chạy
 
 ### Chạy toàn bộ server bằng 1 lệnh (Docker)
-Chỉ cần **Docker Desktop**, không cần cài Java hay MySQL:
+Chỉ cần **Docker Desktop**, không cần cài Java hay MySQL.
+
+**Windows:** nhấp đúp `run.bat`, hoặc gõ `.\run` trong PowerShell. Lệnh tự mở Docker Desktop nếu chưa bật, đợi server sẵn sàng rồi in link Web Thu ngân, Swagger và địa chỉ cho máy khác. Sau khi sửa code Java thì dùng `.\run build`.
+
+**Hoặc chạy trực tiếp bằng Docker:**
 
 ```bash
 docker compose up -d --build                   # MySQL 8 + Backend Spring Boot (lần đầu mất vài phút)
@@ -75,7 +79,7 @@ docker compose logs -f backend                 # xem log, có dòng [WS] mỗi k
 |---|---|
 | `docker compose stop backend` / `start backend` | Demo chịu lỗi: tắt/bật server, dữ liệu vẫn còn |
 | `docker compose down` | Tắt hết, **giữ** dữ liệu |
-| `docker compose down -v` | Tắt hết và **xóa sạch** DB (về 10 bàn trống, 15 món) |
+| `docker compose down -v` | Tắt hết và **xóa sạch** DB (về 10 bàn trống, 30 món) |
 | `docker compose up -d --build backend` | Build lại backend sau khi sửa code |
 
 - **Web Thu ngân: `http://<IP-LAN>:8080/`** (Back-end phục vụ luôn thư mục `web/`, máy thu ngân chỉ cần trình duyệt)
