@@ -57,4 +57,15 @@ cd mobile
 npm install
 npx expo start      # quét QR bằng Expo Go (điện thoại cùng Wi-Fi với máy tính)
 ```
-Đổi server: sửa `SERVER_IP` trong `src/config.js`, đặt `USE_MOCK = false` khi chạy với back-end thật.
+
+## Đổi server
+Trong App, ở Sơ đồ bàn bấm dòng có ⚙ → nhập IP máy server → **Kết nối server**.
+App thử `/health` trước khi lưu. Nút **Dùng dữ liệu mẫu** để quay về mock.
+IP mặc định nằm ở `src/config.js`.
+
+## Build APK
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build -p android --profile preview
+```
+`app.json` đã bật HTTP thường (cleartext) cho Android. Build lỗi hoặc không kịp thì demo bằng Expo Go.

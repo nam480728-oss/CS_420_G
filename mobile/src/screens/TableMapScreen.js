@@ -3,6 +3,8 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import { useFocusEffect } from '@react-navigation/native';
 import ErrorView from '../components/ErrorView';
 import { getTables } from '../services/api';
+import { isMock } from '../services/server';
+import { useServerEvent } from '../services/socket';
 import { TABLE_STATUS, formatMoney } from '../utils/format';
 import { loadWaiter } from '../utils/waiter';
 
@@ -31,6 +33,9 @@ export default function TableMapScreen({ navigation }) {
     }, [load])
   );
 
+  // Có thay đổi hoặc vừa kết nối lại thì tải lại từ server
+  useServerEvent(load);
+
   const open = (table) =>
     table.currentOrder
       ? navigation.navigate('TableDetail', { orderId: table.currentOrder.id })
@@ -49,6 +54,9 @@ export default function TableMapScreen({ navigation }) {
           <Text style={styles.link}>Đổi nhân viên</Text>
         </Pressable>
       </View>
+      <Pressable onPress={() => navigation.navigate('Server')}>
+        <Text style={styles.link}>{isMock() ? 'Đang dùng dữ liệu mẫu' : 'Server'} ⚙</Text>
+      </Pressable>
       {error ? <ErrorView message={error} onRetry={load} /> : null}
       {areas.map((area) => (
         <View key={area}>

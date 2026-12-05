@@ -5,6 +5,7 @@ import { useHeaderHeight } from '@react-navigation/elements';
 import Button from '../components/Button';
 import ErrorView from '../components/ErrorView';
 import { addItems, createOrder, getMenuItems } from '../services/api';
+import { useServerEvent } from '../services/socket';
 import { COLORS, formatMoney } from '../utils/format';
 import { notify } from '../utils/notify';
 import { loadWaiter } from '../utils/waiter';
@@ -33,6 +34,10 @@ export default function MenuScreen({ navigation, route }) {
   useEffect(() => {
     load();
   }, [load]);
+
+  useServerEvent(({ type }) => {
+    if (type === 'RECONNECTED') load();
+  });
 
   const change = (id, delta) =>
     setCart((current) => {

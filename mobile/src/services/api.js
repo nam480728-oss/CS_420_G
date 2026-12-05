@@ -1,9 +1,10 @@
 // Mọi màn hình chỉ gọi hàm trong file này. Lỗi luôn có dạng { code, message }.
 import axios from 'axios';
-import { API_BASE_URL, USE_MOCK } from '../config';
 import * as mock from './mockServer';
+import { apiUrl, isMock } from './server';
 
-const http = axios.create({ baseURL: API_BASE_URL, timeout: 8000 });
+const http = axios.create({ timeout: 8000 });
+http.interceptors.request.use((config) => ({ ...config, baseURL: config.baseURL || apiUrl() }));
 
 async function call(request) {
   try {
@@ -18,15 +19,19 @@ async function call(request) {
   }
 }
 
-export const getTables = () => (USE_MOCK ? mock.getTables() : call(http.get('/tables')));
+export const getTables = () => (isMock() ? mock.getTables() : call(http.get('/tables')));
 
 export const getMenuItems = () =>
-  USE_MOCK ? mock.getMenuItems() : call(http.get('/menu-items'));
+  isMock() ? mock.getMenuItems() : call(http.get('/menu-items'));
 
-export const getOrder = (id) => (USE_MOCK ? mock.getOrder(id) : call(http.get(`/orders/${id}`)));
+export const getOrder = (id) => (isMock() ? mock.getOrder(id) : call(http.get(`/orders/${id}`)));
 
 export const createOrder = (body) =>
-  USE_MOCK ? mock.createOrder(body) : call(http.post('/orders', body));
+  isMock() ? mock.createOrder(body) : call(http.post('/orders', body));
 
 export const addItems = (orderId, items) =>
-  USE_MOCK ? mock.addItems(orderId, items) : call(http.post(`/orders/${orderId}/items`, { items }));
+  isMock() ? mock.addItems(orderId, items) : call(http.post(`/orders/${orderId}/items`, { items }));
+
+// Thử một địa chỉ trước khi lưu
+export const checkHealth = (address) =>
+  call(http.get('/health', { baseURL: apiUrl(address) }));

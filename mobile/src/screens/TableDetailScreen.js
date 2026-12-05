@@ -5,6 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import Button from '../components/Button';
 import ErrorView from '../components/ErrorView';
 import { getOrder } from '../services/api';
+import { useServerEvent } from '../services/socket';
 import { formatMoney, formatTime } from '../utils/format';
 
 export default function TableDetailScreen({ navigation, route }) {
@@ -28,6 +29,11 @@ export default function TableDetailScreen({ navigation, route }) {
       load();
     }, [load])
   );
+
+  useServerEvent(({ type, data }) => {
+    if (type === 'RECONNECTED') load();
+    else if (type === 'ORDER_ITEMS_ADDED' && data.id === orderId) setOrder(data);
+  });
 
   if (error) return <ErrorView message={error} onRetry={load} />;
   if (!order) return <Text style={styles.content}>Đang tải…</Text>;
