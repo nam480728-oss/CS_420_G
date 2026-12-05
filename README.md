@@ -62,7 +62,11 @@ CS_420_G/
 ## Cách chạy
 
 ### Chạy toàn bộ server bằng 1 lệnh (Docker)
-Chỉ cần **Docker Desktop**, không cần cài Java hay MySQL:
+Chỉ cần **Docker Desktop**, không cần cài Java hay MySQL.
+
+**Windows:** nhấp đúp `run.bat`, hoặc gõ `.\run` trong PowerShell. Lệnh tự mở Docker Desktop nếu chưa bật, đợi server sẵn sàng rồi in link Web Thu ngân, Swagger và địa chỉ cho máy khác. Sau khi sửa code Java thì dùng `.\run build`.
+
+**Hoặc chạy trực tiếp bằng Docker:**
 
 ```bash
 docker compose up -d --build                   # MySQL 8 + Backend Spring Boot (lần đầu mất vài phút)
