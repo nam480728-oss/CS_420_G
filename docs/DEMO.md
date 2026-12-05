@@ -46,7 +46,7 @@
   6. Postman, đã import collection, folder "Luồng demo" (dự phòng).
 
 ### 1.3 Điện thoại (Thịnh)
-- [ ] Không có APK. Điện thoại cài **Expo Go** bản mới nhất (App dùng Expo SDK 58). Laptop Thịnh: `git checkout develop && git pull`, rồi `cd mobile && npm install && npx expo start`, điện thoại quét QR. Laptop Thịnh, điện thoại và máy Server **cùng một Wi-Fi**.
+- [ ] Nhóm **không build APK**, App chạy qua LAN bằng **Expo Go**. Điện thoại cài Expo Go bản mới nhất (App dùng Expo SDK 58). Laptop Thịnh: `git checkout develop && git pull`, rồi `cd mobile && npm install && npx expo start`, điện thoại quét QR. Laptop Thịnh, điện thoại và máy Server **cùng một Wi-Fi**.
 - [ ] Lần đầu App mở ở **dữ liệu mẫu** (dòng "Đang dùng dữ liệu mẫu ⚙"). Bấm dòng đó, nhập `<IP>` (hoặc dán `http://<IP>:8080/`) → **Kết nối server**. App thử `/health` rồi mới lưu, lần sau tự nhớ. Đúng thì dòng đổi thành **"Server ⚙"**.
 - [ ] Mở trình duyệt điện thoại vào `http://<IP>:8080/api/v1/health`, phải thấy `"UP"`.
 - [ ] Mở App, chọn nhân viên **Thịnh**, đứng ở màn **Sơ đồ bàn**: 10 bàn đều xanh.

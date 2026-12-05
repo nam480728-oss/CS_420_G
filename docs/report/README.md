@@ -46,7 +46,7 @@ Gợi ý các mục:
 - 4.3 Lớp gọi API: đọc khung `{success, message, errorCode, data}`, xử lý 400/409, chế độ mock.
 - 4.4 Nhận realtime: subscribe 2 topic; xử lý `TABLE_STATUS_CHANGED` và `ORDER_PAID`; cờ dành riêng cho React Native.
 - 4.5 Mất kết nối và kết nối lại: banner, `reconnectDelay`, gọi lại `GET /tables`.
-- 4.6 Chạy trên máy thật qua LAN, build APK, bật cleartext HTTP.
+- 4.6 Chạy trên điện thoại thật qua LAN bằng Expo Go (nhóm thống nhất không build APK).
 
 ## 5. Web Thu ngân (Tú) – *chỗ trống, Tú viết `web.md`*
 Gợi ý các mục:

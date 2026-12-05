@@ -28,7 +28,7 @@ Cập nhật lần cuối: 06/12/2026 (đã tích hợp App của Thịnh và We
 - IP LAN: `192.168.1.48` (sáng 30/11) → `10.168.173.89` (trưa 30/11, mạng **Public**). Đổi mạng là đổi IP, phải báo Thịnh/Tú
 
 ## Đang chờ người khác (cập nhật 06/12/2026)
-- App (Thịnh) và Web (Tú) đã có code; App chạy bằng Expo Go (không có APK). Chưa test trên điện thoại thật.
+- App (Thịnh) và Web (Tú) đã có code; App chạy qua LAN bằng Expo Go (nhóm thống nhất không build APK). Chưa test trên điện thoại thật.
 - **BE-07 ST4–ST5:** test 3 thiết bị qua LAN, rồi merge `develop` → `main` + tag `v1.0`. Cần có App.
 - **COM-03:** đã có `docs/report/app.md` (Thịnh); chờ `docs/report/web.md` (Tú) để gộp bản cuối.
 - **COM-05:** chạy thử 2 lần + demo (CN 06/12). Cần có App và Web.
