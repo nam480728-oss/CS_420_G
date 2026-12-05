@@ -14,10 +14,8 @@
 
 Backend ở máy khác trong LAN thì thêm IP của máy đó vào địa chỉ trang, không phải sửa code: `http://127.0.0.1:5500/web/index.html?server=192.168.1.23`.
 
-## Thư viện STOMP (CDN)
-```html
-<script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
-```
+## Thư viện STOMP
+`@stomp/stompjs` 7.5.0 (giấy phép Apache-2.0) để sẵn ở `js/vendor/stomp.umd.min.js`, nên Web chạy được khi không có Internet.
 
 ## Cấu trúc dự kiến
 ```
@@ -27,6 +25,7 @@ web/
 ├── js/
 │   ├── config.js    # API_BASE_URL, WS_URL, USE_MOCK
 │   ├── api.js       # fetch, đọc khung {success, message, errorCode, data}
+│   ├── vendor/      # thư viện @stomp/stompjs
 │   ├── socket.js    # STOMP: /topic/tables, /topic/orders, reconnectDelay 3000
 │   ├── utils.js     # formatMoney, formatTime
 │   └── mock.js      # dữ liệu mock (từ docs/mock)

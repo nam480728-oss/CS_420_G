@@ -65,7 +65,7 @@ const SocketClient = (() => {
 
     if (!window.StompJs || !window.StompJs.Client) {
       setStatus("disconnected", "Thiếu thư viện @stomp/stompjs");
-      handlers.onLog("SYSTEM", "Lỗi: Không tải được StompJs từ CDN.");
+      handlers.onLog("SYSTEM", "Lỗi: Không tải được js/vendor/stomp.umd.min.js.");
       return;
     }
 

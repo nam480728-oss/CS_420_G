@@ -33,7 +33,7 @@ Khi nhân viên order món trên App, dữ liệu được gửi lên Server Jav
 |---|---|---|---|
 | **Nam** | Back-end, giao việc, merge PR, ghép dự án | `backend/`, `docs/`, file ở gốc repo | Java 17, Spring Boot 3, MySQL 8, WebSocket STOMP, Docker |
 | **Thịnh** | App cho nhân viên phục vụ | `mobile/` | React Native (Expo), axios, @stomp/stompjs, AsyncStorage |
-| **Tú** | Web cho thu ngân | `web/` | HTML/CSS/JS thuần, Live Server, @stomp/stompjs (CDN) |
+| **Tú** | Web cho thu ngân | `web/` | HTML/CSS/JS thuần, @stomp/stompjs |
 
 > **Mỗi người chỉ sửa thư mục của mình.** Mọi thay đổi vào `develop` qua Pull Request, Nam review và merge.
 > Cần đổi hợp đồng API (field, URL, mã lỗi) thì báo Nam, **không tự đổi**.

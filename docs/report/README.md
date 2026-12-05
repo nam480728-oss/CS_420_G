@@ -50,7 +50,7 @@ Gợi ý các mục:
 
 ## 5. Web Thu ngân (Tú) – *chỗ trống, Tú viết `web.md`*
 Gợi ý các mục:
-- 5.1 Công nghệ: HTML/CSS/JS thuần, Live Server, @stomp/stompjs qua CDN.
+- 5.1 Công nghệ: HTML/CSS/JS thuần do Spring Boot phục vụ, @stomp/stompjs để sẵn trong repo.
 - 5.2 Bố cục 3 vùng, có ảnh chụp: sơ đồ bàn, chi tiết order, nhật ký realtime.
 - 5.3 Nhận order realtime: `ORDER_CREATED` / `ORDER_ITEMS_ADDED`, toast + âm báo.
 - 5.4 Thanh toán: chọn CASH/TRANSFER, `POST /orders/{id}/pay`, xử lý `ORDER_PAID`, lỗi 409.
