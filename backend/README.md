@@ -46,7 +46,7 @@ curl http://localhost:8080/api/v1/health
 # {"success":true,"message":"OK","errorCode":null,"data":{"status":"UP","serverTime":"2026-12-02T11:02:10"}}
 ```
 
-- Khi khởi động, server tự chạy `schema.sql` (tạo 4 bảng nếu chưa có) và `data.sql` (10 bàn, 15 món bằng `INSERT IGNORE`). Khởi động lại **không** nhân đôi dữ liệu và **không** xóa order.
+- Khi khởi động, server tự chạy `schema.sql` (tạo 4 bảng nếu chưa có) và `data.sql` (10 bàn, 30 món bằng `INSERT IGNORE`). Khởi động lại **không** nhân đôi dữ liệu và **không** xóa order.
 - Tắt server: `Ctrl + C`. Tắt MySQL: `docker compose stop mysql` (dữ liệu vẫn còn trong volume `mysql_data`).
 - Xóa sạch DB để làm lại từ đầu: `docker compose down -v` (**mất hết order**).
 

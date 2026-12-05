@@ -75,7 +75,7 @@ docker compose logs -f backend                 # xem log, có dòng [WS] mỗi k
 |---|---|
 | `docker compose stop backend` / `start backend` | Demo chịu lỗi: tắt/bật server, dữ liệu vẫn còn |
 | `docker compose down` | Tắt hết, **giữ** dữ liệu |
-| `docker compose down -v` | Tắt hết và **xóa sạch** DB (về 10 bàn trống, 15 món) |
+| `docker compose down -v` | Tắt hết và **xóa sạch** DB (về 10 bàn trống, 30 món) |
 | `docker compose up -d --build backend` | Build lại backend sau khi sửa code |
 
 - **Web Thu ngân: `http://<IP-LAN>:8080/`** (Back-end phục vụ luôn thư mục `web/`, máy thu ngân chỉ cần trình duyệt)

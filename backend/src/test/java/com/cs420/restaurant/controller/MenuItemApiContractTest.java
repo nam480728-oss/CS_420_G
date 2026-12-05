@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Test hợp đồng: repository trả 15 món theo thứ tự lộn xộn, service phải sắp lại
+ * Test hợp đồng: repository trả 30 món theo thứ tự lộn xộn, service phải sắp lại
  * Món chính → Món phụ → Đồ uống rồi theo id, và JSON khớp STRICT với docs/mock/menu-items.json.
  */
 @WebMvcTest(MenuItemController.class)
@@ -71,9 +71,9 @@ class MenuItemApiContractTest {
 
         mvc.perform(get("/api/v1/menu-items"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(16))
+                .andExpect(jsonPath("$.data.length()").value(31))
                 .andExpect(jsonPath("$.data[0].id").value(1))
-                .andExpect(jsonPath("$.data[15].id").value(99))
-                .andExpect(jsonPath("$.data[15].category").value("Tráng miệng"));
+                .andExpect(jsonPath("$.data[30].id").value(99))
+                .andExpect(jsonPath("$.data[30].category").value("Tráng miệng"));
     }
 }
