@@ -1,36 +1,48 @@
-// Màn tạm của APP-01 để kiểm tra lớp API; APP-02 sẽ thay bằng điều hướng
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { USE_MOCK } from './src/config';
-import { getTables } from './src/services/api';
-import { COLORS, TABLE_STATUS, formatMoney } from './src/utils/format';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import MenuScreen from './src/screens/MenuScreen';
+import SelectWaiterScreen from './src/screens/SelectWaiterScreen';
+import TableDetailScreen from './src/screens/TableDetailScreen';
+import TableMapScreen from './src/screens/TableMapScreen';
+import { COLORS } from './src/utils/format';
+import { loadWaiter } from './src/utils/waiter';
+
+const Stack = createNativeStackNavigator();
+const theme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, primary: COLORS.primary, background: COLORS.background },
+};
 
 export default function App() {
-  const [tables, setTables] = useState([]);
-  const [error, setError] = useState('');
+  const [initialRoute, setInitialRoute] = useState(null);
 
+  // Đã chọn nhân viên từ trước thì vào thẳng sơ đồ bàn
   useEffect(() => {
-    getTables().then(setTables).catch((e) => setError(e.message));
+    loadWaiter()
+      .then((name) => setInitialRoute(name ? 'TableMap' : 'SelectWaiter'))
+      .catch(() => setInitialRoute('SelectWaiter'));
   }, []);
 
+  if (!initialRoute) return null;
+
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Kiểm tra API ({USE_MOCK ? 'mock' : 'server'})</Text>
-      {error ? <Text>{error}</Text> : null}
-      {tables.map((t) => (
-        <Text key={t.id} style={{ color: TABLE_STATUS[t.status].color }}>
-          {t.name}: {TABLE_STATUS[t.status].label}
-          {t.currentOrder ? ` – ${formatMoney(t.currentOrder.total)}` : ''}
-        </Text>
-      ))}
+    <SafeAreaProvider>
+      <NavigationContainer theme={theme}>
+        <Stack.Navigator initialRouteName={initialRoute}>
+          <Stack.Screen name="SelectWaiter" component={SelectWaiterScreen} options={{ title: 'Chọn nhân viên' }} />
+          <Stack.Screen name="TableMap" component={TableMapScreen} options={{ title: 'Sơ đồ bàn' }} />
+          <Stack.Screen
+            name="Menu"
+            component={MenuScreen}
+            options={({ route }) => ({ title: `Chọn món – ${route.params.tableName}` })}
+          />
+          <Stack.Screen name="TableDetail" component={TableDetailScreen} options={{ title: 'Chi tiết bàn' }} />
+        </Stack.Navigator>
+      </NavigationContainer>
       <StatusBar style="dark" />
-    </ScrollView>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: COLORS.background },
-  content: { padding: 24, paddingTop: 64, gap: 8 },
-  title: { fontSize: 18, fontWeight: 'bold', color: COLORS.primary },
-});

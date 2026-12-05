@@ -1,6 +1,7 @@
 // Mọi màn hình chỉ gọi hàm trong file này. Lỗi luôn có dạng { code, message }.
 import axios from 'axios';
 import { API_BASE_URL, USE_MOCK } from '../config';
+import * as mock from './mockServer';
 
 const http = axios.create({ baseURL: API_BASE_URL, timeout: 8000 });
 
@@ -17,23 +18,15 @@ async function call(request) {
   }
 }
 
-// Trả bản sao để màn hình sửa dữ liệu không làm đổi mock gốc
-const mock = (response) => Promise.resolve(JSON.parse(JSON.stringify(response.data)));
-
-export const getTables = () =>
-  USE_MOCK ? mock(require('./mock/tables.json')) : call(http.get('/tables'));
+export const getTables = () => (USE_MOCK ? mock.getTables() : call(http.get('/tables')));
 
 export const getMenuItems = () =>
-  USE_MOCK ? mock(require('./mock/menu-items.json')) : call(http.get('/menu-items'));
+  USE_MOCK ? mock.getMenuItems() : call(http.get('/menu-items'));
 
-export const getOrder = (id) =>
-  USE_MOCK ? mock(require('./mock/order.json')) : call(http.get(`/orders/${id}`));
+export const getOrder = (id) => (USE_MOCK ? mock.getOrder(id) : call(http.get(`/orders/${id}`)));
 
-// Chế độ mock chỉ trả order mẫu, không lưu gì
 export const createOrder = (body) =>
-  USE_MOCK ? mock(require('./mock/order.json')) : call(http.post('/orders', body));
+  USE_MOCK ? mock.createOrder(body) : call(http.post('/orders', body));
 
 export const addItems = (orderId, items) =>
-  USE_MOCK
-    ? mock(require('./mock/order.json'))
-    : call(http.post(`/orders/${orderId}/items`, { items }));
+  USE_MOCK ? mock.addItems(orderId, items) : call(http.post(`/orders/${orderId}/items`, { items }));
