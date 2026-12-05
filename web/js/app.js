@@ -17,6 +17,11 @@
     recentlyPaidOrderIds: new Set(),
   };
 
+  // Chống dữ liệu cũ ghi đè dữ liệu mới khi REST và WebSocket chạy song song
+  let loadSeq = 0;
+  let selectSeq = 0;
+  let realtimeSeq = 0;
+
   // DOM Elements
   const dom = {
     modeBadge: document.getElementById("modeBadge"),
@@ -124,6 +129,9 @@
     };
     closeBtn.addEventListener("click", removeToast);
     dom.toastContainer.appendChild(toast);
+    while (dom.toastContainer.children.length > MAX_TOASTS) {
+      dom.toastContainer.firstElementChild.remove(); // Nhiều order cùng lúc: chỉ giữ thông báo mới nhất
+    }
     setTimeout(removeToast, TOAST_DURATION_MS);
   }
 
@@ -189,6 +197,10 @@
     return order.table && order.table.id !== undefined ? order.table.id : null;
   }
 
+  function getOrderCode(order) {
+    return (order && order.orderCode) || `#${order ? order.id : "?"}`;
+  }
+
   function getOrderTableName(order) {
     if (!order) {
       return "";
@@ -208,8 +220,8 @@
     if (!table) {
       return null;
     }
-    if (table.currentOrderId) {
-      const byId = state.openOrders.find((o) => Number(o.id) === Number(table.currentOrderId));
+    if (table.currentOrder) {
+      const byId = state.openOrders.find((o) => Number(o.id) === Number(table.currentOrder.id));
       if (byId) {
         return byId;
       }
@@ -221,12 +233,12 @@
     if (!order) {
       return 0;
     }
-    if (typeof order.totalAmount === "number") {
-      return order.totalAmount;
+    if (typeof order.total === "number") {
+      return order.total;
     }
     if (Array.isArray(order.items)) {
       return order.items.reduce((sum, item) => {
-        const price = Number(item.unitPrice ?? item.price ?? 0);
+        const price = Number(item.unitPrice ?? 0);
         const qty = Number(item.quantity ?? 0);
         return sum + price * qty;
       }, 0);
@@ -381,7 +393,7 @@
         return `
           <button type="button" class="order-chip ${isSelected ? "is-selected" : ""}" data-order-id="${escapeHtml(order.id)}">
             <div>
-              <div class="order-chip__title">#${escapeHtml(order.id)} • ${escapeHtml(tableName)}</div>
+              <div class="order-chip__title">${escapeHtml(getOrderCode(order))} • ${escapeHtml(tableName)}</div>
               <div class="order-chip__sub">${escapeHtml(waiter)} • ${itemCount} món • ${escapeHtml(formatTime(order.createdAt, { includeSeconds: false }))}</div>
             </div>
             <div class="order-chip__total tabular-nums">${escapeHtml(formatMoney(calcOrderTotal(order)))}</div>
@@ -431,10 +443,10 @@
         ? `<tr><td colspan="4" style="text-align:center;color:#64748b;padding:18px;">Order chưa có món nào.</td></tr>`
         : items
             .map((item) => {
-              const name = item.menuItemName || item.name || `Món #${item.menuItemId || ""}`;
+              const name = item.itemName || `Món #${item.menuItemId || ""}`;
               const qty = Number(item.quantity || 0);
-              const unitPrice = Number(item.unitPrice ?? item.price ?? 0);
-              const lineTotal = item.subtotal !== undefined ? Number(item.subtotal) : qty * unitPrice;
+              const unitPrice = Number(item.unitPrice ?? 0);
+              const lineTotal = Number(item.lineTotal ?? qty * unitPrice);
               const noteHtml = item.note ? `<div class="item-note">Ghi chú: ${escapeHtml(item.note)}</div>` : "";
               return `
                 <tr>
@@ -453,7 +465,7 @@
     const paymentSectionHtml = isPaid
       ? `
         <div class="empty-hint" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;">
-          Order #${escapeHtml(order.id)} đã được thanh toán (${escapeHtml(order.paymentMethod || "CASH")}) lúc ${escapeHtml(formatTime(order.paidAt || order.updatedAt))}.
+          Order ${escapeHtml(getOrderCode(order))} đã được thanh toán (${order.paymentMethod === "TRANSFER" ? "Chuyển khoản" : "Tiền mặt"}) lúc ${escapeHtml(formatTime(order.paidAt))}.
         </div>
       `
       : `
@@ -479,7 +491,7 @@
       <div class="detail-meta-card">
         <div class="detail-meta-item">
           <span>Bàn / Order</span>
-          <strong>${escapeHtml(tableName)} • #${escapeHtml(order.id)}</strong>
+          <strong>${escapeHtml(tableName)} • ${escapeHtml(getOrderCode(order))}</strong>
         </div>
         <div class="detail-meta-item">
           <span>Nhân viên phục vụ</span>
@@ -490,8 +502,8 @@
           <strong>${escapeHtml(formatTime(order.createdAt))} (${escapeHtml(formatElapsed(order.createdAt))})</strong>
         </div>
         <div class="detail-meta-item">
-          <span>Cập nhật gần nhất</span>
-          <strong>${escapeHtml(formatTime(order.updatedAt || order.createdAt))}</strong>
+          <span>Ghi chú</span>
+          <strong>${escapeHtml(order.note || "—")}</strong>
         </div>
       </div>
 
@@ -538,34 +550,40 @@
   // Data Loading & Selection
   // =========================================================================
   async function loadInitialData({ isReconnect = false } = {}) {
+    const seq = ++loadSeq;
+    const realtimeAtStart = realtimeSeq;
     try {
       const [tables, openOrders] = await Promise.all([
         ApiClient.getTables(),
         ApiClient.getOrders("OPEN"),
       ]);
 
+      if (seq !== loadSeq) {
+        return; // Đã có lần tải mới hơn
+      }
+      if (realtimeAtStart !== realtimeSeq) {
+        // Có sự kiện đến trong lúc tải: kết quả này có thể đã cũ nên tải lại
+        await loadInitialData({ isReconnect });
+        return;
+      }
+
       state.tables = Array.isArray(tables) ? tables : [];
       state.openOrders = Array.isArray(openOrders) ? openOrders : [];
 
-      if (state.selectedOrder) {
-        const stillOpen = state.openOrders.find(
-          (o) => Number(o.id) === Number(state.selectedOrder.id)
-        );
-        if (stillOpen) {
-          await selectOrder(stillOpen.id, { silentError: true });
-        } else {
-          state.selectedOrder = null;
-          state.selectedTableId = null;
-          renderOrderDetailEmpty();
-        }
-      }
-
       renderAll();
+
+      // Lấy lại order đang xem: có thể đã thêm món hoặc đã thanh toán trong lúc mất kết nối
+      if (state.selectedOrder) {
+        await selectOrder(state.selectedOrder.id, { silentError: true });
+      }
 
       if (isReconnect) {
         showToast("Đã đồng bộ lại dữ liệu", "Sơ đồ bàn và danh sách order đã được cập nhật từ server.", "success");
       }
     } catch (err) {
+      if (seq !== loadSeq) {
+        return;
+      }
       renderAll();
       const msg = err && err.message ? err.message : "Không tải được dữ liệu từ máy chủ";
       addLog("SYSTEM", `Lỗi tải dữ liệu: ${msg}`);
@@ -574,13 +592,28 @@
   }
 
   async function selectOrder(orderId, { silentError = false } = {}) {
+    const seq = ++selectSeq;
+    const realtimeAtStart = realtimeSeq;
     try {
       const detail = await ApiClient.getOrderById(orderId);
+      if (seq !== selectSeq) {
+        return; // Thu ngân đã chọn bàn/order khác
+      }
+      if (realtimeAtStart !== realtimeSeq) {
+        await selectOrder(orderId, { silentError });
+        return;
+      }
       state.selectedOrder = detail;
       state.selectedTableId = getOrderTableId(detail);
       upsertOpenOrder(detail);
       renderAll();
     } catch (err) {
+      if (seq === selectSeq && err.errorCode === "NOT_FOUND") {
+        state.selectedOrder = null;
+        state.selectedTableId = null;
+        renderAll();
+        renderOrderDetailEmpty();
+      }
       if (!silentError) {
         showToast("Không mở được order", err.message || "Lỗi tải chi tiết order", "error");
       }
@@ -597,9 +630,10 @@
     const openOrder = findOpenOrderForTable(table);
     if (openOrder) {
       await selectOrder(openOrder.id);
-    } else if (table.currentOrderId) {
-      await selectOrder(table.currentOrderId);
+    } else if (table.currentOrder) {
+      await selectOrder(table.currentOrder.id);
     } else {
+      selectSeq += 1;
       state.selectedOrder = null;
       renderAll();
       renderOrderDetailEmpty(
@@ -614,18 +648,20 @@
       return;
     }
     const orderId = state.selectedOrder.id;
+    const orderCode = getOrderCode(state.selectedOrder);
     state.isPaying = true;
     renderOrderDetail(state.selectedOrder);
 
     try {
       const paidOrder = await ApiClient.payOrder(orderId, state.paymentMethod);
-      // Nếu chạy LIVE và server chưa đẩy kịp qua STOMP, vẫn cập nhật lạc quan kết hợp chống trùng
-      if (!USE_MOCK) {
-        handleOrderPaidEvent(paidOrder);
-      }
+      // Cập nhật ngay theo response; sự kiện ORDER_PAID đến sau được chống trùng theo id
+      handleOrderPaidEvent(paidOrder);
     } catch (err) {
       showToast("Thanh toán thất bại", err.message || "Vui lòng thử lại", "error");
-      addLog("SYSTEM", `Thanh toán order #${orderId} thất bại: ${err.message}`);
+      addLog("SYSTEM", `Thanh toán order ${orderCode} thất bại: ${err.message}`);
+      if (err.errorCode === "ORDER_ALREADY_PAID" || err.errorCode === "NOT_FOUND") {
+        await loadInitialData(); // Màn hình đang cũ hơn server
+      }
     } finally {
       state.isPaying = false;
       if (state.selectedOrder) {
@@ -641,7 +677,9 @@
     if (!orderData || orderData.id === undefined) {
       return;
     }
+    realtimeSeq += 1;
     const orderId = Number(orderData.id);
+    const orderCode = getOrderCode(orderData);
     const isDuplicateNotification = state.recentlyPaidOrderIds.has(orderId);
     state.recentlyPaidOrderIds.add(orderId);
     setTimeout(() => {
@@ -653,10 +691,11 @@
 
     state.openOrders = state.openOrders.filter((o) => Number(o.id) !== orderId);
 
-    const table = state.tables.find((t) => Number(t.id) === Number(tableId) || Number(t.currentOrderId) === orderId);
-    if (table) {
+    const table = state.tables.find((t) => Number(t.id) === Number(tableId));
+    const hasNewerOrder = state.openOrders.some((o) => Number(getOrderTableId(o)) === Number(tableId));
+    if (table && !hasNewerOrder) {
       table.status = "AVAILABLE";
-      table.currentOrderId = null;
+      table.currentOrder = null;
       flashTable(table.id);
     }
 
@@ -674,12 +713,13 @@
       const methodLabel = orderData.paymentMethod === "TRANSFER" ? "Chuyển khoản" : "Tiền mặt";
       const totalStr = formatMoney(calcOrderTotal(orderData));
       playAlertSound("paid");
-      showToast("Thanh toán thành công", `Order #${orderId} (${tableName}) • ${totalStr} (${methodLabel})`, "success");
-      addLog("ORDER_PAID", `Order #${orderId} tại ${tableName} đã thanh toán ${totalStr} (${methodLabel}).`);
+      showToast("Thanh toán thành công", `${orderCode} (${tableName}) • ${totalStr} (${methodLabel})`, "success");
+      addLog("ORDER_PAID", `Order ${orderCode} tại ${tableName} đã thanh toán ${totalStr} (${methodLabel}).`);
     }
   }
 
   function handleOrderSocketEvent({ eventType, data }) {
+    realtimeSeq += 1;
     if (eventType === "ORDER_CREATED") {
       if (!data || data.id === undefined) {
         loadInitialData();
@@ -690,16 +730,20 @@
       const table = state.tables.find((t) => Number(t.id) === Number(tableId));
       if (table) {
         table.status = "OCCUPIED";
-        table.currentOrderId = data.id;
+        table.currentOrder = data;
         flashTable(table.id);
+      }
+      // Đang xem đúng bàn trống này thì mở luôn order vừa tạo
+      if (!state.selectedOrder && Number(state.selectedTableId) === Number(tableId)) {
+        state.selectedOrder = data;
       }
 
       renderAll();
       playAlertSound("new");
       const tableName = getOrderTableName(data);
       const totalStr = formatMoney(calcOrderTotal(data));
-      showToast("Order mới!", `${tableName} (#${data.id}) • ${data.waiterName || "Nhân viên"} • ${totalStr}`, "warning");
-      addLog("ORDER_CREATED", `Order #${data.id} mới tại ${tableName} (${data.waiterName || "NV"}), tổng ${totalStr}.`);
+      showToast("Order mới!", `${tableName} (${getOrderCode(data)}) • ${data.waiterName || "Nhân viên"} • ${totalStr}`, "warning");
+      addLog("ORDER_CREATED", `Order ${getOrderCode(data)} mới tại ${tableName} (${data.waiterName || "NV"}), tổng ${totalStr}.`);
       return;
     }
 
@@ -720,8 +764,8 @@
       playAlertSound("new");
       const tableName = getOrderTableName(data);
       const totalStr = formatMoney(calcOrderTotal(data));
-      showToast("Thêm món vào order", `${tableName} (#${data.id}) vừa gọi thêm món • Tổng mới: ${totalStr}`, "info");
-      addLog("ORDER_ITEMS_ADDED", `Order #${data.id} (${tableName}) vừa thêm món. Tổng hiện tại: ${totalStr}.`);
+      showToast("Thêm món vào order", `${tableName} (${getOrderCode(data)}) vừa gọi thêm món • Tổng mới: ${totalStr}`, "info");
+      addLog("ORDER_ITEMS_ADDED", `Order ${getOrderCode(data)} (${tableName}) vừa thêm món. Tổng hiện tại: ${totalStr}.`);
       return;
     }
 
@@ -734,18 +778,22 @@
   }
 
   function handleTableSocketEvent({ eventType, data }) {
-    if (eventType === "TABLE_STATUS_CHANGED" && data && data.id !== undefined) {
-      const idx = state.tables.findIndex((t) => Number(t.id) === Number(data.id));
-      if (idx !== -1) {
-        state.tables[idx] = { ...state.tables[idx], ...data };
-      } else {
-        state.tables.push(data);
+    realtimeSeq += 1;
+
+    // Hợp đồng: data = { tableId, status } (API.md mục 7.2)
+    if (eventType === "TABLE_STATUS_CHANGED" && data && data.tableId !== undefined) {
+      const table = state.tables.find((t) => Number(t.id) === Number(data.tableId));
+      if (table) {
+        table.status = data.status;
+        if (normalizeTableStatus(data.status) === "AVAILABLE") {
+          table.currentOrder = null;
+        }
       }
-      flashTable(data.id);
+      flashTable(data.tableId);
       renderAll();
 
       const statusText = normalizeTableStatus(data.status) === "OCCUPIED" ? "Có khách" : "Trống";
-      const tableName = data.name || `Bàn #${data.id}`;
+      const tableName = table ? table.name : `Bàn #${data.tableId}`;
       addLog("TABLE_STATUS_CHANGED", `${tableName} chuyển sang trạng thái: ${statusText}.`);
       return;
     }
@@ -853,7 +901,7 @@
       onStatusChange: updateConnectionStatusUI,
       onTableEvent: handleTableSocketEvent,
       onOrderEvent: handleOrderSocketEvent,
-      onReconnect: () => loadInitialData({ isReconnect: true }),
+      onConnected: ({ isReconnect }) => loadInitialData({ isReconnect }),
       onLog: addLog,
     });
 

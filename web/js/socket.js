@@ -13,7 +13,7 @@ const SocketClient = (() => {
     onStatusChange: () => {},
     onTableEvent: () => {},
     onOrderEvent: () => {},
-    onReconnect: () => {},
+    onConnected: () => {},
     onLog: () => {},
   };
 
@@ -101,10 +101,12 @@ const SocketClient = (() => {
 
         if (isReconnect) {
           handlers.onLog("SYSTEM", "Đã kết nối lại máy chủ! Đang tải lại dữ liệu...");
-          handlers.onReconnect();
         } else {
           handlers.onLog("SYSTEM", `Đã kết nối STOMP (${WS_URL}) và đăng ký /topic/tables, /topic/orders.`);
         }
+
+        // API.md mục 7.3: mỗi lần kết nối (kể cả lần đầu) đều tải lại dữ liệu qua REST
+        handlers.onConnected({ isReconnect });
       },
 
       onStompError: (frame) => {

@@ -408,9 +408,9 @@ body {
 }
 
 .summary-pill--occupied {
-  background: var(--occupied-bg);
-  border-color: var(--occupied-border);
-  color: var(--occupied-text);
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
 }
 
 .summary-pill--orders {
@@ -502,8 +502,8 @@ body {
 }
 
 .table-card--occupied {
-  background: var(--occupied-bg);
-  border-color: #f59e0b;
+  background: var(--danger-bg);
+  border-color: #dc2626;
 }
 
 .table-card.is-selected {
@@ -551,8 +551,8 @@ body {
 }
 
 .table-card--occupied .table-card__status {
-  background: #fde68a;
-  color: var(--occupied-text);
+  background: var(--danger-border);
+  color: var(--danger-text);
 }
 
 .table-card__meta {
@@ -566,7 +566,7 @@ body {
 
 .table-card__amount {
   font-weight: 700;
-  color: #b45309;
+  color: #b91c1c;
   font-size: 13px;
 }
 
@@ -793,10 +793,17 @@ body {
   font-size: 19px;
 }
 
+/* Dính đáy panel: nút Thanh toán luôn thấy được trên màn hình laptop thấp */
 .payment-box {
+  position: sticky;
+  bottom: -14px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  margin-bottom: -14px;
+  padding: 10px 0 14px;
+  background: var(--bg-surface);
 }
 
 .payment-box__label {
@@ -939,7 +946,8 @@ body {
 .toast-container {
   position: fixed;
   top: 16px;
-  right: 16px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 1000;
   display: flex;
   flex-direction: column;
@@ -1005,11 +1013,18 @@ body {
 @keyframes toastIn {
   from {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translateY(-12px);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Màn hình laptop thấp: thu nhỏ nhật ký để nhường chỗ cho order ---------- */
+@media (max-height: 820px) {
+  .panel--bottom {
+    height: 140px;
   }
 }
 

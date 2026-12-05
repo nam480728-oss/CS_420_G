@@ -14,13 +14,18 @@ const ApiClient = (() => {
 
   async function request(path, options = {}) {
     const url = `${API_BASE_URL.replace(/\/$/, "")}${path}`;
-    const response = await fetch(url, {
-      headers: {
-        "Content-Type": "application/json",
-        ...(options.headers || {}),
-      },
-      ...options,
-    });
+    let response;
+    try {
+      response = await fetch(url, {
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {}),
+        },
+        ...options,
+      });
+    } catch (_err) {
+      throw new ApiError("Không kết nối được máy chủ", "NETWORK_ERROR");
+    }
 
     let payload = null;
     const contentType = response.headers.get("content-type") || "";

@@ -10,6 +10,8 @@
 ## Chạy
 Mở thư mục repo bằng VS Code, cài extension **Live Server**, chuột phải `web/index.html` → *Open with Live Server* (mặc định cổng 5500).
 
+Backend ở máy khác trong LAN thì thêm IP của máy đó vào địa chỉ trang, không phải sửa code: `http://127.0.0.1:5500/web/index.html?server=192.168.1.23`.
+
 ## Thư viện STOMP (CDN)
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
