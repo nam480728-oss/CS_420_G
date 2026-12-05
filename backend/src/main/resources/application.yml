@@ -32,6 +32,14 @@ spring:
       write-dates-as-timestamps: false
     time-zone: Asia/Ho_Chi_Minh
 
+  # Phục vụ luôn trang Web Thu ngân tại http://<IP-LAN>:8080/ (thư mục web/ ở gốc repo)
+  web:
+    resources:
+      static-locations: "classpath:/static/,file:${WEB_DIR:../web/}"
+      cache:
+        cachecontrol:
+          no-cache: true    # trình duyệt luôn hỏi lại, sửa web/ xong F5 là thấy bản mới
+
 server:
   address: 0.0.0.0          # nghe mọi card mạng để điện thoại trong LAN gọi được
   port: 8080

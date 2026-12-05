@@ -1,6 +1,6 @@
 # Tiến độ task của Nam (Back-end)
 
-Cập nhật lần cuối: 30/11/2026 (đã xong phần việc của Nam, chờ App/Web của Thịnh và Tú). Trello: tự tích subtask/card khi xong (theo yêu cầu của Nam).
+Cập nhật lần cuối: 05/12/2026 (đã sửa và tích hợp Web của Tú với Back-end, chờ App của Thịnh). Trello: tự tích subtask/card khi xong (theo yêu cầu của Nam).
 
 | Mã task | Tên | Hạn | Trạng thái | Nhánh/PR | Ghi chú |
 |---|---|---|---|---|---|
@@ -15,6 +15,7 @@ Cập nhật lần cuối: 30/11/2026 (đã xong phần việc của Nam, chờ 
 | BE-07 | Docker Compose + test LAN 3 thiết bị | T6 04/12 | Đã duyệt (chờ test LAN) | merge vào `develop` (d58c344) | Dockerfile + compose backend, `docs/LAN-TEST.md`; up từ đầu 19 s, stop/start giữ dữ liệu. **Còn:** test 3 thiết bị cùng Thịnh & Tú, rồi merge `main` + tag `v1.0` |
 | COM-03 | Sơ đồ kiến trúc + báo cáo Back-end | T7 05/12 | Đã duyệt (phần Nam) | merge vào `develop` (1153f9a) | 7 sơ đồ Mermaid + PNG, `docs/report/backend.md`, dàn ý `docs/report/README.md`. Còn: Thịnh/Tú viết `app.md`, `web.md`; gộp bản cuối |
 | COM-04/05 | Slide + kịch bản demo | T7 05/12 – CN 06/12 | Đã duyệt (phần tài liệu) | merge vào `develop` | `docs/DEMO.md` (chuẩn bị, B0–B5 có lời nói, dự phòng, 12 câu hỏi đáp), `docs/report/slides-backend.md` (slide 3–5). Còn: chạy thử 2 lần, demo |
+| WEB-06 | Tích hợp Web của Tú với Back-end | T6 04/12 | Đã duyệt | `feature/WEB-06-integrate` (từ `tu-web`), merge vào `develop` | Nam cho phép sửa `web/`. Sửa tên field theo hợp đồng, tải lại dữ liệu mỗi lần kết nối, nút Thanh toán luôn thấy được, `?server=IP`. Back-end phục vụ luôn trang Web tại `http://<IP-LAN>:8080/`. 65/65 test Java, 24/24 kiểm tra trên Chrome với backend thật |
 
 **Trạng thái:** Chưa làm / Đang làm / Chờ duyệt / Đã duyệt.
 
@@ -24,8 +25,8 @@ Cập nhật lần cuối: 30/11/2026 (đã xong phần việc của Nam, chờ 
 - MySQL Docker: `localhost:3307` (Navicat: kết nối "CS420 Docker", root / root123)
 - IP LAN: `192.168.1.48` (sáng 30/11) → `10.168.173.89` (trưa 30/11, mạng **Public**). Đổi mạng là đổi IP, phải báo Thịnh/Tú
 
-## Đang chờ người khác (cập nhật 30/11/2026)
-- **App (Thịnh) và Web (Tú) chưa có code trên repo** (chỉ có README giữ chỗ). Nam chọn giữ nguyên phân công. Hạn APP-01/WEB-01: 23:59 T2 30/11.
-- **BE-07 ST4–ST5:** test 3 thiết bị qua LAN, rồi merge `develop` → `main` + tag `v1.0`. Cần có App và Web.
+## Đang chờ người khác (cập nhật 05/12/2026)
+- **App (Thịnh) chưa có code trên repo.** Web (Tú) đã tích hợp vào `develop`.
+- **BE-07 ST4–ST5:** test 3 thiết bị qua LAN, rồi merge `develop` → `main` + tag `v1.0`. Cần có App.
 - **COM-03:** chờ `docs/report/app.md` (Thịnh), `docs/report/web.md` (Tú) để gộp bản cuối.
 - **COM-05:** chạy thử 2 lần + demo (CN 06/12). Cần có App và Web.

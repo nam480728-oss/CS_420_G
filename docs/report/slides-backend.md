@@ -31,7 +31,7 @@
 - **CSDL:** MySQL 8 (InnoDB, utf8mb4) với transaction và khóa dòng
 - **Realtime:** WebSocket + STOMP, 2 topic `/topic/orders`, `/topic/tables`
 - **Client:** React Native (Expo) · HTML/CSS/JS · `@stomp/stompjs`
-- **Triển khai và kiểm thử:** Docker Compose · Swagger · Postman · 62 test tự động
+- **Triển khai và kiểm thử:** Docker Compose · Swagger · Postman · 65 test tự động
 
 **Lời nói:**
 > "Back-end viết bằng Java Spring Boot đúng yêu cầu đề bài, chia lớp controller, service, repository, và entity không bao giờ trả thẳng ra ngoài. MySQL lo transaction và khóa dòng, để hai nhân viên mở cùng một bàn thì người sau nhận lỗi 409. Realtime dùng WebSocket với giao thức STOMP. Cả server và database đóng gói bằng Docker Compose nên chạy bằng một lệnh, và tắt/bật được để demo khả năng chịu lỗi."

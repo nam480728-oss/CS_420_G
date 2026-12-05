@@ -50,6 +50,10 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-restaurant123}
       SPRING_PROFILES_ACTIVE: docker
       TZ: Asia/Ho_Chi_Minh
+      WEB_DIR: /app/web/
+    volumes:
+      # Trang Web Thu ngân, mở tại http://<IP-LAN>:8080/ (chỉ đọc, sửa web/ không cần build lại)
+      - ./web:/app/web:ro
     ports:
       - "8080:8080"
 
