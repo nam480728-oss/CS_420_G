@@ -60,7 +60,7 @@ Gợi ý các mục:
 - Kết quả test 3 thiết bị theo `../LAN-TEST.md`: bảng B1–B5 (Đạt/Không đạt) và bảng lỗi đã sửa.
 - Ảnh chụp: App gửi order → Web hiện ngay (chụp cả 2 màn hình), nhật ký `[WS]`, ws-test.html, Swagger.
 - Số liệu Back-end:
-  - 62 test tự động.
+  - 65 test tự động.
   - Postman 57/57.
   - Độ trễ REST → sự kiện khoảng 142 ms.
   - Tắt/bật server: client tự kết nối lại sau khoảng 8 giây, không mất dữ liệu.

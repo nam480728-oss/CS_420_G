@@ -174,7 +174,7 @@ App ghi thì Web nhận, Web ghi thì App nhận, vì **mọi lệnh ghi đều 
 | API thủ công | Postman (23 request, 57 kiểm tra) | Đọc dữ liệu, Order, folder "Luồng demo" | 57/57 |
 | Hệ thống | Docker + client WebSocket | Tắt/bật server, máy sạch, tranh chấp 2 request song song | Qua |
 
-Tổng cộng **62 test tự động** chạy bằng `mvnw verify`.
+Tổng cộng **65 test tự động** chạy bằng `mvnw verify`.
 
 ## 10. Hạn chế và hướng phát triển
 

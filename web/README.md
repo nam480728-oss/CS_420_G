@@ -8,7 +8,9 @@
 3. Bắt đầu với `USE_MOCK = true`, khi Nam báo API xong thì đổi sang `false`.
 
 ## Chạy
-Mở thư mục repo bằng VS Code, cài extension **Live Server**, chuột phải `web/index.html` → *Open with Live Server* (mặc định cổng 5500).
+**Cách 1 (dùng khi demo):** chạy `docker compose up -d` ở máy server, rồi mở `http://<IP máy server>:8080/` trên bất kỳ máy nào cùng Wi-Fi. Sửa file trong `web/` xong chỉ cần F5.
+
+**Cách 2 (khi code giao diện):** Mở thư mục repo bằng VS Code, cài extension **Live Server**, chuột phải `web/index.html` → *Open with Live Server* (mặc định cổng 5500).
 
 Backend ở máy khác trong LAN thì thêm IP của máy đó vào địa chỉ trang, không phải sửa code: `http://127.0.0.1:5500/web/index.html?server=192.168.1.23`.
 

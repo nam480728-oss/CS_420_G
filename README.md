@@ -78,6 +78,7 @@ docker compose logs -f backend                 # xem log, có dòng [WS] mỗi k
 | `docker compose down -v` | Tắt hết và **xóa sạch** DB (về 10 bàn trống, 15 món) |
 | `docker compose up -d --build backend` | Build lại backend sau khi sửa code |
 
+- **Web Thu ngân: `http://<IP-LAN>:8080/`** (Back-end phục vụ luôn thư mục `web/`, máy thu ngân chỉ cần trình duyệt)
 - REST: `http://<IP-LAN>:8080/api/v1` · WebSocket: `ws://<IP-LAN>:8080/ws` · Swagger: `http://<IP-LAN>:8080/swagger-ui.html`
 - Test WebSocket: mở [`docs/ws-test.html`](docs/ws-test.html). Postman: import [`docs/postman/CS420.postman_collection.json`](docs/postman/CS420.postman_collection.json).
 - Test trên 3 thiết bị qua Wi-Fi: làm theo [`docs/LAN-TEST.md`](docs/LAN-TEST.md) (IP LAN, firewall, kịch bản B1–B5).
@@ -94,7 +95,7 @@ cd backend && ./mvnw spring-boot:run           # Windows: mvnw.cmd spring-boot:r
 Xem [`mobile/README.md`](mobile/README.md).
 
 ### Web Thu ngân (Tú)
-Xem [`web/README.md`](web/README.md). Mở `web/index.html` bằng Live Server (VS Code).
+Xem [`web/README.md`](web/README.md). Server đang chạy thì mở `http://<IP-LAN>:8080/`. Khi code giao diện có thể mở `web/index.html` bằng Live Server (VS Code).
 
 ### Cấu hình kết nối của client
 App (`mobile/src/config.js`) và Web (`web/js/config.js`) dùng **cùng tên biến**:

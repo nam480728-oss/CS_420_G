@@ -52,7 +52,7 @@
 - [ ] Độ sáng tối đa, tắt thông báo (Không làm phiền), sạc đầy.
 
 ### 1.4 Máy Thu ngân (Tú)
-- [ ] `web/js/config.js` trỏ đúng IP, `USE_MOCK = false`. Mở trang bằng Live Server.
+- [ ] Mở `http://<IP máy server>:8080/` bằng Chrome, góc trên phải hiện "Đã kết nối". Không bấm F5 trong lúc server đang tắt ở bước demo chịu lỗi.
 - [ ] Chấm kết nối màu **xanh**, sơ đồ bàn đúng 10 bàn, nhật ký đang trống.
 - [ ] Bật loa để có âm báo order mới. Zoom trình duyệt khoảng 125% cho dễ nhìn.
 
@@ -196,4 +196,4 @@ Hiện dùng simple broker trong bộ nhớ của một server. Khi có nhiều 
 Không. Mỗi dòng món chụp lại `itemName` và `unitPrice` tại thời điểm gọi.
 
 **Kiểm thử thế nào?**
-62 test tự động: unit test nghiệp vụ, contract test so JSON với file mẫu, test tích hợp MySQL, test đầu-cuối có STOMP client thật. Thêm Postman 57 kiểm tra, và test thủ công trên 3 thiết bị theo `docs/LAN-TEST.md`.
+65 test tự động: unit test nghiệp vụ, contract test so JSON với file mẫu, test tích hợp MySQL, test đầu-cuối có STOMP client thật. Thêm Postman 57 kiểm tra, và test thủ công trên 3 thiết bị theo `docs/LAN-TEST.md`.

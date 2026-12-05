@@ -49,7 +49,7 @@ Tất cả dùng **cùng một mạng Wi-Fi**. Nên dùng router hoặc hotspot 
   - `API_BASE_URL = "http://<IP>:8080/api/v1"`
   - `WS_URL = "ws://<IP>:8080/ws"`
   - `USE_MOCK = false`
-- [ ] Mở `web/index.html` bằng Live Server: sơ đồ bàn hiện, chấm trạng thái kết nối màu xanh.
+- [ ] Mở `http://<IP máy server>:8080/` bằng Chrome: sơ đồ bàn hiện, chấm trạng thái kết nối màu xanh.
 
 ---
 
