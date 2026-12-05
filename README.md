@@ -96,7 +96,16 @@ cd backend && ./mvnw spring-boot:run           # Windows: mvnw.cmd spring-boot:r
 ```
 
 ### App điện thoại (Thịnh)
-Xem [`mobile/README.md`](mobile/README.md).
+Cần Node.js 20+ và app **Expo Go** trên điện thoại (cùng Wi-Fi với máy chạy server). Chi tiết xem [`mobile/README.md`](mobile/README.md).
+
+```bash
+cd mobile
+npm install
+npx expo start          # điện thoại quét QR bằng Expo Go
+```
+Lần đầu App chạy bằng dữ liệu mẫu. Ở Sơ đồ bàn bấm **"Đang dùng dữ liệu mẫu ⚙"**, nhập IP máy server (hoặc dán `http://<IP-LAN>:8080/`) → **Kết nối server**. App nhớ địa chỉ cho lần sau.
+
+`mobile/mock-server/` là server giả bằng Node chỉ để Thịnh test khi chưa có Back-end; **khi demo dùng Back-end Java**, không chạy server giả (cũng chiếm cổng 8080).
 
 ### Web Thu ngân (Tú)
 Xem [`web/README.md`](web/README.md). Server đang chạy thì mở `http://<IP-LAN>:8080/`. Khi code giao diện có thể mở `web/index.html` bằng Live Server (VS Code).

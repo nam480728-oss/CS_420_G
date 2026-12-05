@@ -11,7 +11,7 @@
 | Người | Thiết bị | Việc |
 |---|---|---|
 | **Nam** | Máy Server (laptop chiếu lên máy chiếu) | Dẫn chuyện, giới thiệu kiến trúc, Swagger, log `[WS]`, tắt/bật server |
-| **Thịnh** | Điện thoại cài APK | Thao tác App. Nên chiếu màn hình điện thoại (scrcpy hoặc Zoom) |
+| **Thịnh** | Điện thoại chạy App bằng Expo Go (laptop Thịnh chạy `npx expo start`) | Thao tác App. Nên chiếu màn hình điện thoại (scrcpy hoặc Zoom) |
 | **Tú** | Máy Thu ngân | Thao tác Web, chỉ vào khung nhật ký realtime |
 
 ---
@@ -32,7 +32,7 @@
   docker compose up -d --build
   docker compose ps                 # mysql healthy, backend Up
   ```
-- [ ] Lấy IP: `ipconfig` → ghi `IP = ____________`. Nếu IP đổi so với lúc build App thì Thịnh phải sửa `config.js` (xem 4.3).
+- [ ] Lấy IP: `ipconfig` → ghi `IP = ____________`. IP này nhập vào màn **Server ⚙** của App (xem 1.3), không cần sửa code.
 - [ ] Mở firewall cổng 8080 (PowerShell **Run as Administrator**):
   ```powershell
   New-NetFirewallRule -DisplayName "CS420 Backend 8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private,Domain,Public
@@ -46,7 +46,8 @@
   6. Postman, đã import collection, folder "Luồng demo" (dự phòng).
 
 ### 1.3 Điện thoại (Thịnh)
-- [ ] Cài APK bản cuối. `API_BASE_URL` và `WS_URL` trỏ đúng IP, `USE_MOCK = false`.
+- [ ] Không có APK. Điện thoại cài **Expo Go** bản mới nhất (App dùng Expo SDK 58). Laptop Thịnh: `git checkout develop && git pull`, rồi `cd mobile && npm install && npx expo start`, điện thoại quét QR. Laptop Thịnh, điện thoại và máy Server **cùng một Wi-Fi**.
+- [ ] Lần đầu App mở ở **dữ liệu mẫu** (dòng "Đang dùng dữ liệu mẫu ⚙"). Bấm dòng đó, nhập `<IP>` (hoặc dán `http://<IP>:8080/`) → **Kết nối server**. App thử `/health` rồi mới lưu, lần sau tự nhớ. Đúng thì dòng đổi thành **"Server ⚙"**.
 - [ ] Mở trình duyệt điện thoại vào `http://<IP>:8080/api/v1/health`, phải thấy `"UP"`.
 - [ ] Mở App, chọn nhân viên **Thịnh**, đứng ở màn **Sơ đồ bàn**: 10 bàn đều xanh.
 - [ ] Độ sáng tối đa, tắt thông báo (Không làm phiền), sạc đầy.
@@ -92,7 +93,7 @@
 - **Thao tác:** **Thịnh** mở lại Bàn 05 → thêm *Nước suối ×1* → **Gửi**.
 - **Nói:** *"Bàn đang có khách nên App gọi POST /orders/{id}/items. Server phát ORDER_ITEMS_ADDED."*
 - **Chỉ cho hội đồng:** Web cập nhật tổng thành **135.000 ₫** ngay; nhật ký có `ORDER_ITEMS_ADDED`.
-- *(Nếu còn thời gian)* **Thịnh** thử gọi **Bánh xèo**: App báo *"Món Bánh xèo đã hết"*. Nam nói: *"Server kiểm tra nghiệp vụ, trả 400 với errorCode MENU_ITEM_UNAVAILABLE và message tiếng Việt."*
+- *(Nếu còn thời gian)* **Thịnh** mở tab Món phụ: **Bánh xèo** bị làm mờ, ghi "Hết món", không bấm + được. Muốn cho thấy server tự kiểm tra thì Nam gọi món 9 bằng Swagger, nhận lỗi 400. Nam nói: *"Server kiểm tra nghiệp vụ, trả 400 với errorCode MENU_ITEM_UNAVAILABLE và message tiếng Việt."*
 
 ### B4 – Web thanh toán → App thấy bàn trống (≈1 phút) · Tú → Thịnh
 - **Thao tác:** **Tú** chọn order Bàn 05 → chọn **Tiền mặt** → **Thanh toán**.
@@ -153,7 +154,7 @@ ipconfig                                  # IP LAN
 
 ### 4.3 Đổi IP gấp
 - **Web:** sửa `web/js/config.js` rồi tải lại trang.
-- **App:** nếu App có màn nhập IP thì nhập lại. Nếu IP nằm cứng trong APK thì cần build lại. **Khuyên Thịnh làm màn cài đặt IP**, hoặc chốt IP tĩnh trên router hay hotspot dùng khi demo.
+- **App:** ở Sơ đồ bàn bấm **Server ⚙** → nhập IP mới → **Kết nối server**. Không cần build lại.
 
 ---
 

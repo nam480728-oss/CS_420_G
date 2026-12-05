@@ -69,7 +69,10 @@ Write-Host "  SERVER ĐÃ CHẠY (Ctrl + click để mở)" -ForegroundColor Gre
 Write-Host ""
 Write-Host "  Web Thu ngân : http://localhost:8080/"
 Write-Host "  Swagger      : http://localhost:8080/swagger-ui.html"
-if ($ip) { Write-Host "  Máy khác     : http://${ip}:8080/   (cùng Wi-Fi)" }
+if ($ip) {
+    Write-Host "  Máy khác     : http://${ip}:8080/   (cùng Wi-Fi)"
+    Write-Host "  App điện thoại: Sơ đồ bàn -> bấm dòng có ⚙ -> nhập ${ip} -> Kết nối server"
+}
 Write-Host ""
 Write-Host "  Xem log: docker compose logs -f backend     Tắt: docker compose stop"
 Write-Host ""
