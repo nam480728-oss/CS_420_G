@@ -50,3 +50,11 @@ mobile/
 - Điện thoại **không dùng `localhost`**, dùng IP LAN máy server.
 - STOMP trên React Native cần thêm `forceBinaryWSFrames: true, appendMissingNULLonIncoming: true` và `reconnectDelay: 3000`.
 - Không commit `node_modules/`, `.expo/`, `*.apk`.
+
+## Cách chạy
+```bash
+cd mobile
+npm install
+npx expo start      # quét QR bằng Expo Go (điện thoại cùng Wi-Fi với máy tính)
+```
+Đổi server: sửa `SERVER_IP` trong `src/config.js`, đặt `USE_MOCK = false` khi chạy với back-end thật.

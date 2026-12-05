@@ -1,0 +1,8 @@
+{
+  "type": "TABLE_STATUS_CHANGED",
+  "timestamp": "2026-12-02T11:20:05",
+  "data": {
+    "tableId": 3,
+    "status": "OCCUPIED"
+  }
+}
