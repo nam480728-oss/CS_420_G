@@ -69,3 +69,6 @@ npx eas-cli@latest login
 npx eas-cli@latest build -p android --profile preview
 ```
 `app.json` đã bật HTTP thường (cleartext) cho Android. Build lỗi hoặc không kịp thì demo bằng Expo Go.
+
+## Chưa có back-end
+Chạy server giả: xem [`mock-server/README.md`](mock-server/README.md).

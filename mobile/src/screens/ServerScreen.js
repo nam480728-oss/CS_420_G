@@ -33,7 +33,7 @@ export default function ServerScreen({ navigation }) {
 
   return (
     <View style={styles.screen}>
-      <Text>IP của máy chạy server (cùng Wi-Fi với điện thoại)</Text>
+      <Text>IP hoặc link http:// của máy chạy server</Text>
       <TextInput
         style={styles.input}
         value={address}
