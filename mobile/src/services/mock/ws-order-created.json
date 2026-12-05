@@ -1,0 +1,39 @@
+{
+  "type": "ORDER_CREATED",
+  "timestamp": "2026-12-02T11:20:05",
+  "data": {
+    "id": 9,
+    "orderCode": "OD-0009",
+    "status": "OPEN",
+    "table": { "id": 3, "code": "B03", "name": "Bàn 03" },
+    "waiterName": "Thịnh",
+    "note": "",
+    "items": [
+      {
+        "id": 17,
+        "menuItemId": 2,
+        "itemName": "Bún bò Huế",
+        "unitPrice": 50000,
+        "quantity": 1,
+        "lineTotal": 50000,
+        "note": "",
+        "createdAt": "2026-12-02T11:20:05"
+      },
+      {
+        "id": 18,
+        "menuItemId": 13,
+        "itemName": "Nước cam ép",
+        "unitPrice": 30000,
+        "quantity": 1,
+        "lineTotal": 30000,
+        "note": "",
+        "createdAt": "2026-12-02T11:20:05"
+      }
+    ],
+    "itemCount": 2,
+    "total": 80000,
+    "paymentMethod": null,
+    "createdAt": "2026-12-02T11:20:05",
+    "paidAt": null
+  }
+}

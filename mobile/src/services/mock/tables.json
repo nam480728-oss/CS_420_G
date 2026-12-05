@@ -1,0 +1,109 @@
+{
+  "success": true,
+  "message": "OK",
+  "errorCode": null,
+  "data": [
+    {
+      "id": 1,
+      "code": "B01",
+      "name": "Bàn 01",
+      "area": "Tầng 1",
+      "capacity": 2,
+      "status": "AVAILABLE",
+      "currentOrder": null
+    },
+    {
+      "id": 2,
+      "code": "B02",
+      "name": "Bàn 02",
+      "area": "Tầng 1",
+      "capacity": 2,
+      "status": "AVAILABLE",
+      "currentOrder": null
+    },
+    {
+      "id": 3,
+      "code": "B03",
+      "name": "Bàn 03",
+      "area": "Tầng 1",
+      "capacity": 4,
+      "status": "AVAILABLE",
+      "currentOrder": null
+    },
+    {
+      "id": 4,
+      "code": "B04",
+      "name": "Bàn 04",
+      "area": "Tầng 1",
+      "capacity": 4,
+      "status": "AVAILABLE",
+      "currentOrder": null
+    },
+    {
+      "id": 5,
+      "code": "B05",
+      "name": "Bàn 05",
+      "area": "Tầng 1",
+      "capacity": 4,
+      "status": "OCCUPIED",
+      "currentOrder": {
+        "id": 7,
+        "orderCode": "OD-0007",
+        "itemCount": 3,
+        "total": 125000,
+        "createdAt": "2026-12-02T11:02:10"
+      }
+    },
+    {
+      "id": 6,
+      "code": "B06",
+      "name": "Bàn 06",
+      "area": "Tầng 1",
+      "capacity": 6,
+      "status": "AVAILABLE",
+      "currentOrder": null
+    },
+    {
+      "id": 7,
+      "code": "B07",
+      "name": "Bàn 07",
+      "area": "Tầng 2",
+      "capacity": 4,
+      "status": "AVAILABLE",
+      "currentOrder": null
+    },
+    {
+      "id": 8,
+      "code": "B08",
+      "name": "Bàn 08",
+      "area": "Tầng 2",
+      "capacity": 4,
+      "status": "OCCUPIED",
+      "currentOrder": {
+        "id": 8,
+        "orderCode": "OD-0008",
+        "itemCount": 3,
+        "total": 95000,
+        "createdAt": "2026-12-02T11:15:40"
+      }
+    },
+    {
+      "id": 9,
+      "code": "B09",
+      "name": "Bàn 09",
+      "area": "Tầng 2",
+      "capacity": 6,
+      "status": "AVAILABLE",
+      "currentOrder": null
+    },
+    {
+      "id": 10,
+      "code": "B10",
+      "name": "Bàn 10",
+      "area": "Tầng 2",
+      "capacity": 8,
+      "status": "AVAILABLE",
+      "currentOrder": null
+    }
+  ]
+}
