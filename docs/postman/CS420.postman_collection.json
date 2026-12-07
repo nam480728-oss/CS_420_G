@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "CS420 Restaurant API",
-    "description": "Bộ request cho RESTful Web Service CS_420 (base /api/v1). Đổi biến `baseUrl` sang IP LAN của máy server khi test từ máy khác, ví dụ http://192.168.1.23:8080/api/v1. Hợp đồng đầy đủ: docs/API.md.",
+    "description": "Bộ request cho RESTful Web Service CS_420 (base /api/v1). Đổi biến `baseUrl` sang IP LAN của máy server khi test từ máy khác, ví dụ http://192.168.1.23:8080/api/v1. Tài liệu API đầy đủ: Swagger /swagger-ui.html.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

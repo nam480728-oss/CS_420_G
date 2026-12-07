@@ -1,4 +1,4 @@
-// Server GIẢ để test App/Web khi chưa nối được back-end Java. Theo docs/API.md.
+// Server GIẢ để test App/Web khi chưa nối được back-end Java. Trả JSON giống docs/mock/.
 // Dữ liệu nằm trong RAM, tắt là mất. Không dùng thay back-end của đồ án.
 const fs = require('fs');
 const http = require('http');

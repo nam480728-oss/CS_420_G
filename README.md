@@ -1,142 +1,95 @@
-# CS_420_G – Hệ thống gọi món nhà hàng phân tán
+# CS_420_G – Hệ thống quản lý nhà hàng phân tán với Java RESTful Web Service
 
-Đồ án môn **Hệ Phân Tán (CS_420)**. Hệ thống gồm 3 thành phần chạy trên 3 thiết bị khác nhau, giao tiếp với nhau qua mạng LAN/Wi-Fi:
+Đồ án môn **Hệ Phân Tán (CS420G)** · Nhóm 18 · GVHD: Nguyễn Minh Nhật · Đại học Duy Tân
 
-- **Back-end** Java Spring Boot: RESTful Web Service (JSON) kết nối MySQL, xử lý nghiệp vụ, đẩy sự kiện realtime qua WebSocket STOMP.
-- **App điện thoại** React Native (Expo) cho nhân viên phục vụ: xem sơ đồ bàn, menu, gọi món, thêm món.
-- **Web Thu ngân** HTML/CSS/JS: nhận order realtime, thanh toán, xem nhật ký sự kiện.
+| Thành viên | MSSV | Phụ trách |
+|---|---|---|
+| Nguyễn Đăng Nam | 29211327201 | Back-end Java, CSDL, Docker, ghép hệ thống |
+| Nguyễn Đăng Thịnh | 29210258195 | App điện thoại cho nhân viên phục vụ |
+| Nguyễn Lê Anh Tú | 29211352819 | Web cho thu ngân |
 
-Khi nhân viên order món trên App, dữ liệu được gửi lên Server Java và **hiển thị đồng bộ ngay** trên Web của thu ngân.
+## 1. Ý tưởng
 
-## Kiến trúc
+Nhân viên phục vụ gọi món trên **App điện thoại**. Đơn được gửi lên **Server Java** và hiện ngay trên **Web của thu ngân** mà không cần tải lại trang. Thu ngân thanh toán trên Web thì App cũng thấy ngay bàn đã trống.
 
-```
- [Thiết bị 1: Điện thoại]            [Thiết bị 3: Máy Server – Nam]
-  App React Native (Thịnh)  ──REST──▶  Spring Boot :8080
-        ▲                              ├─ REST API  /api/v1 (JSON)   ──JPA──▶ MySQL 8 (restaurant_db)
-        └────────WebSocket/STOMP────── ├─ WebSocket STOMP /ws (server đẩy)
- [Thiết bị 2: Máy Thu ngân]            └─ Nghiệp vụ order, phát sự kiện
-  Web HTML/CSS/JS (Tú)      ──REST──▶
-        ▲───────WebSocket/STOMP──────
-                     (tất cả cùng một mạng Wi-Fi/LAN)
-```
+Bài toán gồm các yêu cầu điển hình của hệ phân tán:
+- Nhiều thiết bị cùng nhìn thấy **một trạng thái chung**.
+- Nhiều người cùng ghi một lúc mà **không sai dữ liệu**.
+- Server sập rồi bật lại thì **không mất dữ liệu**.
 
-- **Server + MySQL** là nơi duy nhất xử lý nghiệp vụ và ghi dữ liệu, tức là nguồn dữ liệu đúng duy nhất.
-- **Client chỉ ghi qua REST.** WebSocket chỉ dùng để server **đẩy** sự kiện, client chỉ SUBSCRIBE.
-- **Luồng lõi:** App `POST /orders` → server lưu DB trong 1 transaction → **sau khi commit** phát `ORDER_CREATED` (`/topic/orders`) và `TABLE_STATUS_CHANGED` (`/topic/tables`) → Web hiện ngay (< 1 giây).
-- **Chiều ngược lại:** Web `POST /orders/{id}/pay` → server phát `ORDER_PAID` + `TABLE_STATUS_CHANGED` → App thấy bàn trống lại.
-- **Chịu lỗi:** server tắt thì client báo "mất kết nối" và thử lại mỗi 3 giây; server bật lại thì client tự kết nối và gọi lại REST để đồng bộ. Dữ liệu nằm trong MySQL nên không mất.
+## 2. Kiến trúc
 
-## Phân công và ranh giới thư mục
+![Sơ đồ triển khai](docs/architecture/img/1-trien-khai.png)
 
-| Người | Phụ trách | Thư mục | Công nghệ |
-|---|---|---|---|
-| **Nam** | Back-end, giao việc, merge PR, ghép dự án | `backend/`, `docs/`, file ở gốc repo | Java 17, Spring Boot 3, MySQL 8, WebSocket STOMP, Docker |
-| **Thịnh** | App cho nhân viên phục vụ | `mobile/` | React Native (Expo), axios, @stomp/stompjs, AsyncStorage |
-| **Tú** | Web cho thu ngân | `web/` | HTML/CSS/JS thuần, @stomp/stompjs |
+- **Server Java Spring Boot + MySQL** (chạy bằng Docker) là **nguồn dữ liệu đúng duy nhất**.
+- **App** (React Native/Expo) và **Web** (HTML/CSS/JS) chỉ là client. Hai client này:
+  - **ghi dữ liệu qua REST** (HTTP/JSON);
+  - **nhận thay đổi qua WebSocket STOMP**, với 2 kênh `/topic/orders` và `/topic/tables`.
+- Các thành phần chỉ nói chuyện với nhau qua mạng LAN/Wi-Fi.
 
-> **Mỗi người chỉ sửa thư mục của mình.** Mọi thay đổi vào `develop` qua Pull Request, Nam review và merge.
-> Cần đổi hợp đồng API (field, URL, mã lỗi) thì báo Nam, **không tự đổi**.
-
-## Cấu trúc repo
-
-```
-CS_420_G/
-├── README.md                 # file này
-├── docker-compose.yml        # MySQL (+ backend ở BE-07)
-├── .github/                  # template PR
-├── backend/                  # Nam  – Spring Boot
-├── mobile/                   # Thịnh – React Native (Expo)
-├── web/                      # Tú   – Web Thu ngân
-└── docs/
-    ├── API.md                # hợp đồng API (đọc trước khi code)
-    ├── CONVENTIONS.md        # thống nhất chung
-    ├── CHANGELOG-API.md      # lịch sử thay đổi hợp đồng
-    ├── KICKOFF.md            # tin nhắn kickoff + checklist
-    ├── mock/                 # JSON mẫu để App/Web code khi USE_MOCK = true
-    ├── postman/              # Postman collection
-    ├── architecture/         # sơ đồ kiến trúc
-    └── report/               # báo cáo
-```
-
-## Cách chạy
-
-### Chạy toàn bộ server bằng 1 lệnh (Docker)
-Chỉ cần **Docker Desktop**, không cần cài Java hay MySQL.
-
-**Windows:** nhấp đúp `run.bat`, hoặc gõ `.\run` trong PowerShell. Lệnh tự mở Docker Desktop nếu chưa bật, đợi server sẵn sàng rồi in link Web Thu ngân, Swagger và địa chỉ cho máy khác. Sau khi sửa code Java thì dùng `.\run build`.
-
-**Hoặc chạy trực tiếp bằng Docker:**
-
-```bash
-docker compose up -d --build                   # MySQL 8 + Backend Spring Boot (lần đầu mất vài phút)
-docker compose ps                              # mysql: healthy, backend: Up
-curl http://localhost:8080/api/v1/health       # {"success":true,...,"data":{"status":"UP",...}}
-docker compose logs -f backend                 # xem log, có dòng [WS] mỗi khi phát sự kiện
-```
-
-| Lệnh | Dùng khi |
+| Thành phần | Công nghệ |
 |---|---|
-| `docker compose stop backend` / `start backend` | Demo chịu lỗi: tắt/bật server, dữ liệu vẫn còn |
-| `docker compose down` | Tắt hết, **giữ** dữ liệu |
-| `docker compose down -v` | Tắt hết và **xóa sạch** DB (về 10 bàn trống, 30 món) |
-| `docker compose up -d --build backend` | Build lại backend sau khi sửa code |
+| Back-end | Java 17, Spring Boot 3.5, Spring Data JPA, WebSocket STOMP, Swagger/OpenAPI |
+| CSDL | MySQL 8 (4 bảng: bàn, món, order, chi tiết order) |
+| App | React Native (Expo SDK 58), axios, @stomp/stompjs, chạy bằng Expo Go |
+| Web | HTML/CSS/JavaScript thuần, @stomp/stompjs |
+| Triển khai | Docker Compose (2 container: `cs420-mysql`, `cs420-backend`) |
 
-- **Web Thu ngân: `http://<IP-LAN>:8080/`** (Back-end phục vụ luôn thư mục `web/`, máy thu ngân chỉ cần trình duyệt)
-- REST: `http://<IP-LAN>:8080/api/v1` · WebSocket: `ws://<IP-LAN>:8080/ws` · Swagger: `http://<IP-LAN>:8080/swagger-ui.html`
-- Test WebSocket: mở [`docs/ws-test.html`](docs/ws-test.html). Postman: import [`docs/postman/CS420.postman_collection.json`](docs/postman/CS420.postman_collection.json).
-- Test trên 3 thiết bị qua Wi-Fi: làm theo [`docs/LAN-TEST.md`](docs/LAN-TEST.md) (IP LAN, firewall, kịch bản B1–B5).
+## 3. Cách làm
 
-### Back-end khi phát triển (Nam)
-Cần JDK 17. Chi tiết xem [`backend/README.md`](backend/README.md).
+1. **Chốt hợp đồng API từ ngày đầu.** Nhóm thống nhất 8 API REST dưới `/api/v1` và các file JSON mẫu trong `docs/mock/`. Nhờ vậy App và Web code song song bằng dữ liệu giả, không phải chờ Back-end.
+2. **Khung JSON chung** cho mọi response: `{success, message, errorCode, data}`. Lỗi dùng mã HTTP chuẩn (400/404/409/500) kèm `errorCode`.
+3. **Đồng bộ realtime sau khi commit.** Mỗi thao tác ghi (tạo order, thêm món, thanh toán) chạy trong một transaction. Chỉ **sau khi commit** server mới phát sự kiện, dùng `@TransactionalEventListener(AFTER_COMMIT)`. Vì vậy client không bao giờ nhận dữ liệu chưa được lưu.
+4. **Chống tranh chấp bằng khóa dòng.** Server dùng `SELECT … FOR UPDATE` (`@Lock(PESSIMISTIC_WRITE)`) để khóa dòng bàn và order. Khi 2 người cùng mở một bàn, đúng 1 người nhận **201**, người kia nhận **409 `TABLE_OCCUPIED`**.
+5. **Chịu lỗi.** Khi server tắt, client báo mất kết nối và cứ 3 giây thử lại một lần. Khi server lên lại, client tự kết nối và gọi REST để đồng bộ. Dữ liệu nằm trong MySQL (Docker volume) nên không mất.
+6. **Triển khai một lệnh.** Chạy `run.bat` để bật Docker, đợi server sẵn sàng rồi in địa chỉ LAN cho các máy khác.
 
-```bash
-docker compose up -d mysql                     # chỉ MySQL (cổng 3307 trên máy)
-cd backend && ./mvnw spring-boot:run           # Windows: mvnw.cmd spring-boot:run
+![Luồng gọi món](docs/architecture/img/3-tuan-tu-goi-mon.png)
+
+## 4. Kết quả
+
+- Order gửi từ App hiện trên Web **dưới 1 giây**. Thanh toán trên Web làm App cập nhật ngay, tức là **đồng bộ hai chiều**.
+- Hai request song song mở cùng một bàn cho kết quả **201 + 409**, không bao giờ có 2 order cho 1 bàn.
+- Khi tắt rồi bật lại server, App và Web tự kết nối lại và dữ liệu còn nguyên.
+- Có **65 test tự động** (unit, contract test so JSON với `docs/mock/`, tích hợp MySQL, đầu-cuối với STOMP client thật), chạy bằng `mvnw verify`, đều qua.
+- Hạn chế: chưa có đăng nhập và phân quyền; mới có một server, một MySQL.
+- Hướng phát triển: JWT, message broker ngoài (RabbitMQ/Redis) để chạy nhiều server, replication MySQL.
+
+## 5. Cách chạy
+
+**Server** (chỉ cần Docker Desktop):
+```powershell
+.\run            # bật MySQL + Server Java, in link và IP LAN
+.\run build      # build lại sau khi sửa code Java
+docker compose stop        # tắt
+docker compose down -v     # xóa sạch dữ liệu
 ```
+- Web Thu ngân: `http://<IP-LAN>:8080/`
+- Swagger: `http://<IP-LAN>:8080/swagger-ui.html`
+- WebSocket: `ws://<IP-LAN>:8080/ws`
 
-### App điện thoại (Thịnh)
-Cần Node.js 20+ và app **Expo Go** trên điện thoại (cùng Wi-Fi với máy chạy server). Chi tiết xem [`mobile/README.md`](mobile/README.md).
-
-```bash
+**App** (Node.js 20+, điện thoại cài Expo Go, cùng Wi-Fi với máy server):
+```powershell
 cd mobile
 npm install
-npx expo start          # điện thoại quét QR bằng Expo Go
+npx expo start   # điện thoại quét QR bằng Expo Go
 ```
-Lần đầu App chạy bằng dữ liệu mẫu. Ở Sơ đồ bàn bấm **"Đang dùng dữ liệu mẫu ⚙"**, nhập IP máy server (hoặc dán `http://<IP-LAN>:8080/`) → **Kết nối server**. App nhớ địa chỉ cho lần sau.
+Trong App, bấm dòng **⚙** ở Sơ đồ bàn, nhập IP LAN của máy server, rồi bấm **Kết nối server**.
 
-`mobile/mock-server/` là server giả bằng Node chỉ để Thịnh test khi chưa có Back-end; **khi demo dùng Back-end Java**, không chạy server giả (cũng chiếm cổng 8080).
+> Chỉ dùng IP của card Wi-Fi, không dùng IP `vEthernet (WSL)`. Mỗi khi đổi mạng: chạy lại `npx expo start` và nhập IP mới trong App.
 
-### Web Thu ngân (Tú)
-Xem [`web/README.md`](web/README.md). Server đang chạy thì mở `http://<IP-LAN>:8080/`. Khi code giao diện có thể mở `web/index.html` bằng Live Server (VS Code).
+## 6. Cấu trúc thư mục
 
-### Cấu hình kết nối của client
-App (`mobile/src/config.js`) và Web (`web/js/config.js`) dùng **cùng tên biến**:
-
-```js
-API_BASE_URL = "http://<IP-LAN>:8080/api/v1"
-WS_URL       = "ws://<IP-LAN>:8080/ws"
-USE_MOCK     = true     // false khi Nam báo API xong
-WAITERS      = ["Nam", "Thịnh", "Tú", "Nhân viên 4"]   // chỉ App dùng
+```text
+backend/   Server Java Spring Boot (REST + WebSocket + JPA) và test
+mobile/    App React Native (Expo) cho nhân viên phục vụ
+web/       Web thu ngân (Server Java phục vụ luôn thư mục này)
+docs/      mock/ (JSON mẫu, test dùng) · postman/ · architecture/img/ (sơ đồ) · ws-test.html
+docker-compose.yml, run.bat, start-server.ps1   Triển khai
 ```
 
-Điện thoại **không dùng `localhost`**, phải dùng IP LAN của máy server.
-
-## Liên kết
-
-- Board Trello: https://trello.com/b/VQPpFWGg
-- Repo: https://github.com/nam480728-oss/CS_420_G
-- Hợp đồng API: [`docs/API.md`](docs/API.md)
-- Quy ước chung: [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md)
-
-## Lịch sprint (30/11 → 06/12/2026)
-
-| Ngày | Mốc |
-|---|---|
-| T2 30/11 | Chốt API và JSON mẫu, dựng repo, khung 3 project |
-| T3 01/12 | App và Web hiển thị bàn + menu từ API thật |
-| T4 02/12 | **Lõi demo:** App gửi order → Web hiện ngay |
-| T5 03/12 | Thêm món, thanh toán 2 chiều, nhật ký, tự kết nối lại |
-| T6 04/12 | Docker, test 3 thiết bị qua LAN, **23:59 code freeze** |
-| T7 05/12 | Báo cáo, sơ đồ, slide, chạy thử demo |
-| CN 06/12 | **DEMO** |
+**File code chính về hệ phân tán** (trong `backend/src/main/java/com/cs420/restaurant/`):
+- `realtime/RealtimeEventListener.java`: phát sự kiện WebSocket sau khi commit.
+- `service/OrderService.java`: transaction cho tạo order, thêm món, thanh toán.
+- `repository/DiningTableRepository.java`, `repository/OrderRepository.java`: khóa dòng chống tranh chấp.
+- `config/WebSocketConfig.java`: endpoint `/ws` và broker `/topic`.

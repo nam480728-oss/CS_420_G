@@ -1,4 +1,4 @@
--- Dữ liệu mẫu chuẩn (khớp docs/API.md mục 9 và docs/mock/).
+-- Dữ liệu mẫu chuẩn (khớp docs/mock/).
 -- INSERT IGNORE + id cố định: khởi động lại không nhân đôi dữ liệu, không ghi đè trạng thái bàn,
 -- không xóa order đã có. File này KHÔNG chứa order.
 

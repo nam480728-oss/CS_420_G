@@ -105,7 +105,7 @@ const SocketClient = (() => {
           handlers.onLog("SYSTEM", `Đã kết nối STOMP (${WS_URL}) và đăng ký /topic/tables, /topic/orders.`);
         }
 
-        // API.md mục 7.3: mỗi lần kết nối (kể cả lần đầu) đều tải lại dữ liệu qua REST
+        // Mỗi lần kết nối (kể cả lần đầu) đều tải lại dữ liệu qua REST
         handlers.onConnected({ isReconnect });
       },
 

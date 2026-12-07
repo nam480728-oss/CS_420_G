@@ -3,7 +3,7 @@ package com.cs420.restaurant.common;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
-/** Mã lỗi theo hợp đồng API (docs/API.md mục 3), mỗi mã gắn với một HTTP status. */
+/** Mã lỗi theo hợp đồng API (xem Swagger), mỗi mã gắn với một HTTP status. */
 @Getter
 public enum ErrorCode {
     VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ"),

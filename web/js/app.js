@@ -780,7 +780,7 @@
   function handleTableSocketEvent({ eventType, data }) {
     realtimeSeq += 1;
 
-    // Hợp đồng: data = { tableId, status } (API.md mục 7.2)
+    // Hợp đồng: data = { tableId, status } (sự kiện TABLE_STATUS_CHANGED)
     if (eventType === "TABLE_STATUS_CHANGED" && data && data.tableId !== undefined) {
       const table = state.tables.find((t) => Number(t.id) === Number(data.tableId));
       if (table) {
